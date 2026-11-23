@@ -1,0 +1,1 @@
+export { ContactedPropertiesScreen } from './ContactedPropertiesScreen';

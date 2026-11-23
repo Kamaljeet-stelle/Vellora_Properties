@@ -1,0 +1,134 @@
+import {
+  DefaultTheme,
+  NavigationContainer,
+  type Theme as NavTheme,
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useMemo } from 'react';
+import * as Screens from '../screens';
+import { useAppTheme } from '../theme';
+import { BottomTabs } from './BottomTabs';
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+/**
+ * Single root stack. Guests can browse (the design lets users "Skip"), so auth
+ * screens are pushed on demand instead of gating the whole app.
+ */
+export function RootNavigator() {
+  const theme = useAppTheme();
+  const navTheme = useMemo<NavTheme>(
+    () => ({
+      ...DefaultTheme,
+      colors: {
+        ...DefaultTheme.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.textPrimary,
+        border: theme.colors.border,
+      },
+    }),
+    [theme],
+  );
+
+  return (
+    <NavigationContainer theme={navTheme}>
+      <Stack.Navigator
+        initialRouteName="Splash"
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Group screenOptions={{ animation: 'fade' }}>
+          <Stack.Screen name="Splash" component={Screens.SplashScreen} />
+          <Stack.Screen
+            name="Onboarding"
+            component={Screens.OnboardingScreen}
+          />
+        </Stack.Group>
+
+        <Stack.Group>
+          <Stack.Screen name="Welcome" component={Screens.WelcomeScreen} />
+          <Stack.Screen name="SignIn" component={Screens.SignInScreen} />
+          <Stack.Screen name="SignUp" component={Screens.SignUpScreen} />
+          <Stack.Screen name="MagicLink" component={Screens.MagicLinkScreen} />
+        </Stack.Group>
+
+        <Stack.Group>
+          <Stack.Screen
+            name="MainTabs"
+            component={BottomTabs}
+            options={{ animation: 'fade' }}
+          />
+          <Stack.Screen name="Listings" component={Screens.ListingsScreen} />
+          <Stack.Screen name="MapView" component={Screens.MapViewScreen} />
+          <Stack.Screen
+            name="PropertyDetails"
+            component={Screens.PropertyDetailsScreen}
+          />
+          <Stack.Screen
+            name="NewProjects"
+            component={Screens.NewProjectsScreen}
+          />
+          <Stack.Screen name="FindAgent" component={Screens.FindAgentScreen} />
+          <Stack.Screen
+            name="AgentProfile"
+            component={Screens.AgentProfileScreen}
+          />
+          <Stack.Screen name="SellFlow" component={Screens.SellFlowScreen} />
+          <Stack.Screen
+            name="SellSuccess"
+            component={Screens.SellSuccessScreen}
+            options={{ gestureEnabled: false }}
+          />
+          <Stack.Screen
+            name="MyListings"
+            component={Screens.MyListingsScreen}
+          />
+          <Stack.Screen
+            name="Notifications"
+            component={Screens.NotificationsScreen}
+          />
+          <Stack.Screen
+            name="EditProfile"
+            component={Screens.EditProfileScreen}
+          />
+          <Stack.Screen
+            name="NotificationSettings"
+            component={Screens.NotificationSettingsScreen}
+          />
+          <Stack.Screen
+            name="ContactedProperties"
+            component={Screens.ContactedPropertiesScreen}
+          />
+          <Stack.Screen name="HelpFaq" component={Screens.HelpFaqScreen} />
+          <Stack.Screen name="Legal" component={Screens.LegalScreen} />
+          <Stack.Screen
+            name="PropertyUnavailable"
+            component={Screens.PropertyUnavailableScreen}
+          />
+          <Stack.Screen name="NotFound" component={Screens.NotFoundScreen} />
+        </Stack.Group>
+
+        <Stack.Group
+          screenOptions={{ presentation: 'fullScreenModal', animation: 'fade' }}
+        >
+          <Stack.Screen name="Gallery" component={Screens.GalleryScreen} />
+        </Stack.Group>
+
+        <Stack.Group
+          screenOptions={{
+            presentation: 'transparentModal',
+            animation: 'slide_from_bottom',
+          }}
+        >
+          <Stack.Screen name="Filters" component={Screens.FiltersScreen} />
+          <Stack.Screen
+            name="ContactAgent"
+            component={Screens.ContactAgentScreen}
+          />
+        </Stack.Group>
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
