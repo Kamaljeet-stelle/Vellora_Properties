@@ -50,9 +50,11 @@ export function PopularLocations({
             >
               {item.name}
             </AppText>
-            <AppText variant="caption" color={brand.white}>
-              {item.count} for sale
-            </AppText>
+            {item.count != null ? (
+              <AppText variant="caption" color={brand.white}>
+                {item.count} for sale
+              </AppText>
+            ) : null}
           </View>
         </ImageBackground>
       </Pressable>

@@ -1,25 +1,70 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosError } from 'axios';
-import { API_CONSTANTS, API_STORAGE_KEYS } from '../constants/apiConstants';
+import {
+  API_CONSTANTS,
+  API_STORAGE_KEYS,
+  USE_MOCK_AUTH,
+} from '../constants/apiConstants';
 
+/**
+ * The Welvorra API authenticates with the `welvorra-session` cookie issued by
+ * POST /login (not a bearer token). `withCredentials` makes the native HTTP
+ * stack store and send that cookie. Writes to the auth routes also need the
+ * X-XSRF-TOKEN header: the URL-decoded XSRF-TOKEN cookie, captured below from
+ * Set-Cookie on any response (GET /login always sets it).
+ */
 export const network = axios.create({
   baseURL: API_CONSTANTS.baseUrl,
   timeout: API_CONSTANTS.timeoutMs,
-  headers: { accept: 'application/json', 'Content-Type': 'application/json' },
+  withCredentials: true,
+  headers: {
+    accept: 'application/json',
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+  },
 });
 
 /** Registered by the app root so this module never imports the store. */
 let unauthorizedHandler: (() => void) | null = null;
 let unauthorizedHandled = false;
-/** undefined = not loaded yet; avoids an AsyncStorage read per request. */
-let cachedAccessToken: string | null | undefined;
+let sessionActive = false;
+let xsrfToken: string | null = null;
+
+/** true after sign-in (or a restored sign-in) until sign-out. */
+export function isSessionActive(): boolean {
+  return sessionActive;
+}
+
+export function getXsrfToken(): string | null {
+  return xsrfToken;
+}
+
+/** Pulls XSRF-TOKEN out of Set-Cookie (a string or array, maybe comma-joined). */
+function captureXsrfToken(setCookie: unknown) {
+  const raw = Array.isArray(setCookie) ? setCookie.join(';') : setCookie;
+  if (typeof raw !== 'string') {
+    return;
+  }
+  const match = raw.match(/XSRF-TOKEN=([^;,\s]+)/);
+  if (match) {
+    try {
+      xsrfToken = decodeURIComponent(match[1]);
+    } catch {
+      xsrfToken = match[1];
+    }
+  }
+}
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   unauthorizedHandler = handler;
 }
 
+/**
+ * Stores the app's signed-in marker. With cookie auth the session itself lives
+ * in the native cookie jar; this only remembers that the user signed in.
+ */
 export async function setAccessToken(token: string | null) {
-  cachedAccessToken = token;
+  sessionActive = !!token && !USE_MOCK_AUTH;
   if (!token) {
     await AsyncStorage.removeItem(API_STORAGE_KEYS.accessToken);
     return;
@@ -28,17 +73,13 @@ export async function setAccessToken(token: string | null) {
   unauthorizedHandled = false;
 }
 
-network.interceptors.request.use(async config => {
-  if (cachedAccessToken === undefined) {
-    cachedAccessToken = await AsyncStorage.getItem(
-      API_STORAGE_KEYS.accessToken,
-    );
-  }
-  if (cachedAccessToken) {
-    config.headers.set('Authorization', `Bearer ${cachedAccessToken}`);
-  }
+network.interceptors.request.use(config => {
   if (config.data instanceof FormData) {
     config.headers.delete('Content-Type');
+  }
+  const method = (config.method ?? 'get').toLowerCase();
+  if (method !== 'get' && xsrfToken) {
+    config.headers.set('X-XSRF-TOKEN', xsrfToken);
   }
   return config;
 });
@@ -53,15 +94,29 @@ function normalizeMessage(value: unknown): string | undefined {
   return undefined;
 }
 
+/** Laravel 422: { message, errors: { field: [msg] } } -> first field message. */
+function firstValidationError(errors: unknown): string | undefined {
+  if (!errors || typeof errors !== 'object') {
+    return undefined;
+  }
+  const first = Object.values(errors as Record<string, unknown>)[0];
+  return normalizeMessage(Array.isArray(first) ? first[0] : first);
+}
+
 network.interceptors.response.use(
-  response => response?.data,
+  response => {
+    captureXsrfToken(response?.headers?.['set-cookie']);
+    return response?.data;
+  },
   (error: AxiosError<Record<string, unknown>>) => {
+    captureXsrfToken(error.response?.headers?.['set-cookie']);
     const data = error.response?.data;
     const status = error.response?.status;
 
+    // Only a real session can expire; guests and mock sign-in never had one.
     if (
       status === 401 &&
-      error.config?.headers?.Authorization &&
+      sessionActive &&
       !unauthorizedHandled &&
       unauthorizedHandler
     ) {
@@ -70,6 +125,7 @@ network.interceptors.response.use(
     }
 
     const message =
+      (status === 422 ? firstValidationError(data?.errors) : undefined) ??
       normalizeMessage(data?.message) ??
       normalizeMessage(data?.error) ??
       normalizeMessage(error.message);

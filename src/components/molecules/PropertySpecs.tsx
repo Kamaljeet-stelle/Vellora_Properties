@@ -62,11 +62,14 @@ export function Price({
   value,
   currency = 'AED',
   prefix,
+  suffix,
   compact = false,
 }: {
   value: number;
   currency?: string;
   prefix?: string;
+  /** e.g. "/ yr" for rentals */
+  suffix?: string;
   /** 1650000 -> "1.65M" */
   compact?: boolean;
 }) {
@@ -79,8 +82,18 @@ export function Price({
       <AppText variant="price">
         {compact ? formatCompactPrice(value) : formatNumber(value)}
       </AppText>
+      {suffix ? (
+        <AppText variant="caption" muted>
+          {suffix}
+        </AppText>
+      ) : null}
     </View>
   );
+}
+
+/** "AED 240,000 / yr" -> "/ yr"; undefined for sale prices. */
+export function rentSuffix(property: Property): string | undefined {
+  return property.priceLabel?.match(/\/\s*[a-z]+\s*$/i)?.[0];
 }
 
 const styles = StyleSheet.create({

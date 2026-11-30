@@ -8,6 +8,8 @@ export type ApiUser = {
   lastName?: string;
   phone?: string;
   avatar?: string;
+  avatar_url?: string;
+  profile_photo_url?: string;
 };
 
 export function mapApiUser(api: ApiUser): AuthUser {
@@ -18,6 +20,6 @@ export function mapApiUser(api: ApiUser): AuthUser {
     email: api.email,
     name: name || api.email,
     phone: api.phone,
-    avatarUrl: api.avatar,
+    avatarUrl: api.avatar ?? api.avatar_url ?? api.profile_photo_url,
   };
 }

@@ -39,11 +39,13 @@ export const AgentCard = memo(function AgentCardBase({
         </View>
         <View style={styles.pills}>
           <Badge label={`${agent.forSale} for sale`} tone="sand" size="md" />
-          <Badge
-            label={`${agent.yearsExperience} yrs`}
-            tone="outline"
-            size="md"
-          />
+          {agent.yearsExperience > 0 ? (
+            <Badge
+              label={`${agent.yearsExperience} yrs`}
+              tone="outline"
+              size="md"
+            />
+          ) : null}
         </View>
       </View>
     </Pressable>

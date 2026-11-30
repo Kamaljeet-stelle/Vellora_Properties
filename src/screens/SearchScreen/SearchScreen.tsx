@@ -81,9 +81,19 @@ export function SearchScreen({ navigation }: Props) {
   );
 
   const onRowPress = useCallback(
-    (row: SearchRow) =>
-      search(row.kind === 'recent' ? row.term : row.location.name),
-    [search],
+    (row: SearchRow) => {
+      if (row.kind === 'recent') {
+        search(row.term);
+        return;
+      }
+      // Locations filter by slug, which is exact; free text only matches titles.
+      dispatch(addRecentSearch(row.location.name));
+      navigation.navigate('Listings', {
+        filters: { ...segmentFilters(segment), location: row.location.id },
+        title: row.location.name,
+      });
+    },
+    [search, dispatch, navigation, segment],
   );
 
   const openProject = useCallback(

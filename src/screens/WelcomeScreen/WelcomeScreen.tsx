@@ -25,7 +25,7 @@ export function WelcomeScreen({ navigation }: Props) {
 
   return (
     <AuthLayout
-      title={<HighlightTitle text="Welcome to " highlight="Vellora" />}
+      title={<HighlightTitle text="Welcome to " highlight="Welvorra" />}
       footer={
         <AuthFooterLink
           prompt="Need an account?"

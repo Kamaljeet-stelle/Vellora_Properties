@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Vellora Properties</string>
+	<string>Welvorra</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,11 +34,11 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Vellora uses the camera so you can photograph your property for a listing.</string>
+	<string>Welvorra uses the camera so you can photograph your property for a listing.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Vellora uses your location to show properties for sale near you.</string>
+	<string>Welvorra uses your location to show properties for sale near you.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Vellora uses your photo library so you can add photos to your property listing.</string>
+	<string>Welvorra uses your photo library so you can add photos to your property listing.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Regular.ttf</string>

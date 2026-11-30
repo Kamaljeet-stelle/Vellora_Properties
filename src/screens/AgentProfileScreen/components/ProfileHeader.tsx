@@ -17,11 +17,13 @@ export function ProfileHeader({ agent }: { agent: Agent }) {
         </AppText>
         <View style={styles.pills}>
           <Badge label={`${agent.forSale} for sale`} tone="sand" size="md" />
-          <Badge
-            label={`${agent.yearsExperience} yrs`}
-            tone="outline"
-            size="md"
-          />
+          {agent.yearsExperience > 0 ? (
+            <Badge
+              label={`${agent.yearsExperience} yrs`}
+              tone="outline"
+              size="md"
+            />
+          ) : null}
           {agent.languages.length > 0 ? (
             <Badge
               label={agent.languages.join(', ')}

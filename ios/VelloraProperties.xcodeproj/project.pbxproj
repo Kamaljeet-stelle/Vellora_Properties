@@ -305,7 +305,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.velloraproperties;
+				DEVELOPMENT_TEAM = TDL3VXE54E;
+				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = VelloraProperties;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -334,7 +336,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.velloraproperties;
+				DEVELOPMENT_TEAM = TDL3VXE54E;
+				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = VelloraProperties;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

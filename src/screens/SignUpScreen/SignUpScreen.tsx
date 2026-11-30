@@ -126,7 +126,7 @@ export function SignUpScreen({ navigation }: Props) {
         All fields are required
       </AppText>
       <AppText variant="caption" muted>
-        I have read and agree to vellora.com{' '}
+        I have read and agree to welvorra.com{' '}
         <AppText
           variant="caption"
           accessibilityRole="link"

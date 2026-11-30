@@ -1,20 +1,30 @@
 import { useMemo } from 'react';
 import { useAsyncData } from '../../../hooks';
 import {
-  fetchLocationsService,
-  fetchProjectsService,
-} from '../../../services/catalog.services';
-import { fetchPropertiesService } from '../../../services/property.services';
+  fetchHomeService,
+  fetchPropertiesService,
+} from '../../../services/property.services';
 import type { MarketSegment } from '../../../constants/appConstants';
 import { buildHomeSections, type HomeData } from '../data';
 
+/**
+ * GET /home has residential listings only, so commercial listings come from
+ * GET /properties?category=commercial.
+ */
 async function loadHomeData(): Promise<HomeData> {
-  const [properties, projects, locations] = await Promise.all([
-    fetchPropertiesService(),
-    fetchProjectsService(),
-    fetchLocationsService(),
+  const [home, commercial] = await Promise.all([
+    fetchHomeService(),
+    fetchPropertiesService({ category: 'commercial' }),
   ]);
-  return { properties, projects, locations };
+  const ids = new Set(home.properties.map(p => p.id));
+  return {
+    properties: [
+      ...home.properties,
+      ...commercial.filter(p => !ids.has(p.id)),
+    ],
+    projects: home.projects,
+    locations: home.locations,
+  };
 }
 
 /** Home feed: featured, locations, projects and newest listings. */

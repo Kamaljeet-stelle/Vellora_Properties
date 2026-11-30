@@ -33,6 +33,27 @@ export type Property = {
   addedAt: string;
   latitude?: number;
   longitude?: number;
+  /** API extras. */
+  purpose?: PropertyPurpose;
+  /** Display price from the API, e.g. "AED 240,000 / yr". */
+  priceLabel?: string;
+  /** Type as the API names it, e.g. "Hotel Apartment". */
+  typeLabel?: string;
+  reference?: string;
+  tags?: string[];
+  floorPlan?: string;
+  details?: { label: string; value: string }[];
+};
+
+export type PropertyPurpose = 'sale' | 'rent';
+
+export type Paginated<T> = {
+  items: T[];
+  page: number;
+  lastPage: number;
+  total: number;
+  /** false when filters ran on the device, so `total` can't be known. */
+  totalIsExact?: boolean;
 };
 
 export type Project = {
@@ -44,7 +65,11 @@ export type Project = {
   handover: string;
   paymentPlan: string;
   startingPrice: number;
-  listedCount: number;
+  /** Units listed in the project; unknown on list endpoints. */
+  listedCount?: number;
+  status?: string;
+  description?: string;
+  images?: string[];
 };
 
 export type Agent = {
@@ -52,11 +77,17 @@ export type Agent = {
   name: string;
   agency: string;
   forSale: number;
+  /** 0 when the API doesn't say. */
   yearsExperience: number;
   languages: string[];
   phone: string;
   email: string;
   whatsapp: string;
+  avatarUrl?: string;
+  verified?: boolean;
+  designation?: string;
+  brn?: string;
+  bio?: string;
 };
 
 export type Location = {
@@ -64,12 +95,16 @@ export type Location = {
   name: string;
   kind: 'city' | 'community';
   parent: string;
-  count: number;
+  /** Listings in the location; unknown on most endpoints. */
+  count?: number;
   image?: string;
 };
 
 export type PropertyFilters = {
   query?: string;
+  /** Location slug from search options (more precise than `query`). */
+  location?: string;
+  purpose?: PropertyPurpose;
   category?: PropertyCategory | 'all';
   propertyTypes?: PropertyType[];
   minPrice?: number;

@@ -31,7 +31,7 @@ export function ProfileCard({ user, onPress, onSignIn }: ProfileCardProps) {
   ) : (
     <View style={styles.guest}>
       <AppText variant="cardTitle" color={brand.white}>
-        Welcome to Vellora
+        Welcome to Welvorra
       </AppText>
       <AppText variant="caption" color={brand.white}>
         Sign in to save properties and list your own

@@ -25,7 +25,7 @@ export function EditProfileScreen({ navigation }: Props) {
         automaticallyAdjustKeyboardInsets
       >
         <View style={styles.avatar}>
-          <Avatar name={form.name || 'Vellora User'} size={88} />
+          <Avatar name={form.name || 'Welvorra User'} size={88} />
         </View>
         <TextField
           placeholder="Name"

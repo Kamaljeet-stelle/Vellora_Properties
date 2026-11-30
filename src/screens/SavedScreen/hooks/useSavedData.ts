@@ -5,8 +5,11 @@ import {
   useSavedProperties,
 } from '../../../hooks';
 import type { ContactChannel } from '../../../hooks/useContactAgent';
+import { appAlert } from '../../../components';
+import { deleteSavedSearchService } from '../../../services/account.services';
+import { getApiErrorMessage } from '../../../services/apiError';
 import { getAgentSync } from '../../../services/catalog.services';
-import { fetchPropertiesService } from '../../../services/property.services';
+import { fetchPropertiesByIdsService } from '../../../services/property.services';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
   clearSavedProperties,
@@ -16,14 +19,15 @@ import {
 import type { Property } from '../../../types';
 import { pickByIds } from '../data';
 
-const loadAll = () => fetchPropertiesService();
-
 export function useSavedData() {
   const dispatch = useAppDispatch();
   const { savedIds, toggle } = useSavedProperties();
   const searches = useAppSelector(state => state.saved.searches);
   const contactAgent = useContactAgent();
-  const { data, loading, refreshing, refresh } = useAsyncData(loadAll);
+  const { data, loading, refreshing, refresh } = useAsyncData(
+    () => fetchPropertiesByIdsService(savedIds),
+    savedIds.join(','),
+  );
 
   const properties = useMemo(
     () => pickByIds(data ?? [], savedIds),
@@ -41,7 +45,17 @@ export function useSavedData() {
   );
 
   const removeSearch = useCallback(
-    (id: string) => dispatch(removeSavedSearch(id)),
+    async (id: string) => {
+      try {
+        await deleteSavedSearchService(id);
+        dispatch(removeSavedSearch(id));
+      } catch (e) {
+        appAlert(
+          'Unable to delete search',
+          getApiErrorMessage(e, 'Please try again.'),
+        );
+      }
+    },
     [dispatch],
   );
   const clearProperties = useCallback(
@@ -57,7 +71,8 @@ export function useSavedData() {
     savedIds,
     properties,
     searches,
-    loading: loading && savedIds.length > 0,
+    // Only the first load shows a loader; later id changes update in place.
+    loading: loading && !data && savedIds.length > 0,
     refreshing,
     refresh,
     toggle,

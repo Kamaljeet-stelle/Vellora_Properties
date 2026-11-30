@@ -42,7 +42,7 @@ export function MyListingsScreen({ navigation }: Props) {
           onPress: () =>
             appAlert(
               'Delete listing?',
-              'This listing will be removed from Vellora.',
+              'This listing will be removed from Welvorra.',
               [
                 { text: 'Cancel', style: 'cancel' },
                 {

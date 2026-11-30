@@ -457,7 +457,7 @@ export const mockNotifications: AppNotification[] = [
   },
   {
     id: 'n2',
-    title: 'Welcome to Vellora',
+    title: 'Welcome to Welvorra',
     body: 'Save a search to get alerts when new properties for sale match.',
     createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
     read: false,
@@ -491,9 +491,9 @@ export const mockFaqs: Faq[] = [
   },
   {
     id: 'f5',
-    question: 'Does Vellora show properties for sale only?',
+    question: 'Does Welvorra show properties for sale only?',
     answer:
-      'Yes, Vellora currently lists properties for sale across the UAE, including off-plan projects.',
+      'Yes, Welvorra currently lists properties for sale across the UAE, including off-plan projects.',
   },
 ];
 

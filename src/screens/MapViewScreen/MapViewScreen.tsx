@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PropertyCard } from '../../components';
 import { useAsyncData } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { fetchPropertiesService } from '../../services/property.services';
+import { fetchMapPropertiesService } from '../../services/property.services';
 import type { PropertyFilters } from '../../types';
 import { useAppTheme } from '../../theme';
 import { ListingsHeader } from '../ListingsScreen/components/ListingsHeader';
@@ -25,7 +25,7 @@ export function MapViewScreen({ navigation, route }: Props) {
   const filters = route.params?.filters ?? NO_FILTERS;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data, loading } = useAsyncData(
-    () => fetchPropertiesService(filters),
+    () => fetchMapPropertiesService(filters),
     JSON.stringify(filters),
   );
 
@@ -59,8 +59,11 @@ export function MapViewScreen({ navigation, route }: Props) {
           {mapped.map(property => {
             const isSelected = property.id === selected?.id;
             return (
+              // The API returns every matching pin (hundreds): markers are
+              // snapshotted once, and re-keyed so selection redraws them.
               <Marker
-                key={property.id}
+                key={`${property.id}-${isSelected}`}
+                tracksViewChanges={false}
                 coordinate={{
                   latitude: property.latitude,
                   longitude: property.longitude,

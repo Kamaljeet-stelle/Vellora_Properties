@@ -9,7 +9,7 @@ import {
 import { EmptyState, PropertyCard, ScreenLayout } from '../../components';
 import { useAsyncData } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { fetchPropertiesService } from '../../services/property.services';
+import { fetchPropertiesByIdsService } from '../../services/property.services';
 import { useAppSelector } from '../../store/hooks';
 import { useAppTheme } from '../../theme';
 import type { Property } from '../../types';
@@ -18,8 +18,6 @@ import { styles } from './styles';
 
 type Props = RootStackScreenProps<'ContactedProperties'>;
 
-const loadAll = () => fetchPropertiesService();
-
 function Separator() {
   return <View style={styles.separator} />;
 }
@@ -27,7 +25,10 @@ function Separator() {
 export function ContactedPropertiesScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const contactedIds = useAppSelector(state => state.saved.contactedIds);
-  const { data, loading } = useAsyncData(loadAll);
+  const { data, loading } = useAsyncData(
+    () => fetchPropertiesByIdsService(contactedIds),
+    contactedIds.join(','),
+  );
   const properties = useMemo(
     () => pickByIds(data ?? [], contactedIds),
     [data, contactedIds],

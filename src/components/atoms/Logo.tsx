@@ -16,6 +16,8 @@ import { colors as brand } from '../../theme';
 
 /** Serif wordmark face: Didot on iOS, the system serif on Android. */
 const WORDMARK_FONT = Platform.select({ ios: 'Didot', default: 'serif' });
+/** Android's serif runs wider than Didot; textLength pins the width on both. */
+const WORDMARK_SIZE = Platform.select({ ios: 50, default: 46 });
 const ROSE = '#B9737C';
 const BERRY = '#8B2F3C';
 const TAUPE = '#9C857E';
@@ -28,7 +30,7 @@ type LogoProps = {
 };
 
 /**
- * Vector Vellora Properties logo — sharp at any size and density,
+ * Vector Welvorra Properties logo — sharp at any size and density,
  * unlike the original low-resolution PNG.
  */
 export function Logo({ style, tone = 'brand' }: LogoProps) {
@@ -39,7 +41,7 @@ export function Logo({ style, tone = 'brand' }: LogoProps) {
       style={[styles.box, style]}
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Vellora Properties"
+      accessibilityLabel="Welvorra Properties"
     >
       <Svg
         width="100%"
@@ -113,15 +115,17 @@ export function Logo({ style, tone = 'brand' }: LogoProps) {
           y="62"
           fill={ink}
           fontFamily={WORDMARK_FONT}
-          fontSize="54"
+          fontSize={WORDMARK_SIZE}
           fontWeight="700"
           letterSpacing="-1"
+          textLength="198"
+          lengthAdjust="spacingAndGlyphs"
         >
-          Vellora
+          Welvorra
         </SvgText>
-        <Line x1="90" y1="80" x2="116" y2="80" stroke={sub} strokeWidth={1} />
+        <Line x1="92" y1="80" x2="118" y2="80" stroke={sub} strokeWidth={1} />
         <SvgText
-          x="186"
+          x="182"
           y="84"
           fill={sub}
           fontFamily={WORDMARK_FONT}
@@ -131,7 +135,7 @@ export function Logo({ style, tone = 'brand' }: LogoProps) {
         >
           PROPERTIES
         </SvgText>
-        <Line x1="256" y1="80" x2="282" y2="80" stroke={sub} strokeWidth={1} />
+        <Line x1="246" y1="80" x2="272" y2="80" stroke={sub} strokeWidth={1} />
       </Svg>
     </View>
   );

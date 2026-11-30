@@ -19,11 +19,16 @@ export function locationText(property: Property): string {
   return `${property.community}, ${property.city}`;
 }
 
+/** The API's own type name ("Hotel Apartment") when known. */
+export function typeText(property: Property): string {
+  return property.typeLabel ?? PROPERTY_TYPE_LABELS[property.propertyType];
+}
+
 export function descriptionText(property: Property): string {
   if (property.description) {
     return property.description;
   }
-  const type = PROPERTY_TYPE_LABELS[property.propertyType].toLowerCase();
+  const type = typeText(property).toLowerCase();
   const beds = property.bedrooms != null ? `${property.bedrooms}-bedroom ` : '';
   return `A ${beds}${type} in ${locationText(property)}.`;
 }
@@ -54,7 +59,7 @@ export function buildStats(property: Property): Stat[] {
   stats.push({
     key: 'type',
     label: 'Type',
-    value: PROPERTY_TYPE_LABELS[property.propertyType],
+    value: typeText(property),
   });
   return stats;
 }
@@ -67,9 +72,27 @@ export function pricePerSqft(property: Property): number | null {
 }
 
 export function buildInfoRows(property: Property): InfoRow[] {
+  // The API sends ready-made rows (type, purpose, reference, added on...).
+  const rows: InfoRow[] = property.details?.length
+    ? [...property.details]
+    : buildLocalInfoRows(property);
+  const perSqft = pricePerSqft(property);
+  if (perSqft != null) {
+    rows.push({
+      label: 'Price per sq ft',
+      value: `${property.currency} ${formatNumber(perSqft)}`,
+    });
+  }
+  return rows;
+}
+
+function buildLocalInfoRows(property: Property): InfoRow[] {
   const rows: InfoRow[] = [
-    { label: 'Type', value: PROPERTY_TYPE_LABELS[property.propertyType] },
-    { label: 'Purpose', value: 'For sale' },
+    { label: 'Type', value: typeText(property) },
+    {
+      label: 'Purpose',
+      value: property.purpose === 'rent' ? 'For rent' : 'For sale',
+    },
     {
       label: 'Completion',
       value: property.completion === 'ready' ? 'Ready' : 'Off-plan',
@@ -81,13 +104,8 @@ export function buildInfoRows(property: Property): InfoRow[] {
       value: property.furnishing === 'furnished' ? 'Furnished' : 'Unfurnished',
     });
   }
-  rows.push({ label: 'Added', value: formatDate(property.addedAt) });
-  const perSqft = pricePerSqft(property);
-  if (perSqft != null) {
-    rows.push({
-      label: 'Price per sq ft',
-      value: `${property.currency} ${formatNumber(perSqft)}`,
-    });
+  if (property.addedAt) {
+    rows.push({ label: 'Added', value: formatDate(property.addedAt) });
   }
   return rows;
 }

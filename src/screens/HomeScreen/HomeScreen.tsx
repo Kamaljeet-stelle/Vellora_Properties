@@ -89,7 +89,7 @@ export function HomeScreen({ navigation }: Props) {
   );
   const openLocation = useCallback(
     (location: Location) =>
-      openListings({ query: location.name }, location.name),
+      openListings({ location: location.id }, location.name),
     [openListings],
   );
 

@@ -23,7 +23,13 @@ export function filterProjects(projects: Project[], query: string): Project[] {
   );
 }
 
-/** Recent searches + popular locations, both narrowed by the typed query. */
+/** The API knows hundreds of buildings and communities; show the best few. */
+const MAX_LOCATION_ROWS = 30;
+
+/**
+ * Recent searches + locations narrowed by the typed query. With no query,
+ * only cities (emirates) are shown as "Popular Locations".
+ */
 export function buildSearchSections(
   query: string,
   recent: string[],
@@ -34,8 +40,11 @@ export function buildSearchSections(
   const recentRows: SearchRow[] = recent
     .filter(matches)
     .map(term => ({ kind: 'recent', key: `r-${term}`, term }));
-  const locationRows: SearchRow[] = locations
-    .filter(l => matches(l.name) || matches(l.parent))
+  const candidates = q
+    ? locations.filter(l => matches(l.name) || matches(l.parent))
+    : locations.filter(l => l.kind === 'city');
+  const locationRows: SearchRow[] = candidates
+    .slice(0, MAX_LOCATION_ROWS)
     .map(location => ({ kind: 'location', key: `l-${location.id}`, location }));
   return [
     { key: 'recent', title: 'Recent Searches', data: recentRows },

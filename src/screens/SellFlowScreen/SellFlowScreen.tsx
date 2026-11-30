@@ -5,7 +5,7 @@ import { AppButton, ScreenLayout, appAlert } from '../../components';
 import { SELL_STEPS } from '../../constants/appConstants';
 import { useAsyncData } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { fetchLocationsService } from '../../services/catalog.services';
+import { fetchSellLocationsService } from '../../services/listing.services';
 import { useAppTheme } from '../../theme';
 import {
   SellProgress,
@@ -40,7 +40,7 @@ export function SellFlowScreen({ navigation }: Props) {
   const { draft, patch, step, canContinue, next, back, editStep } =
     useSellDraft();
   const { submit, submitting } = useSubmitListing();
-  const { data: locations } = useAsyncData(fetchLocationsService);
+  const { data: locations } = useAsyncData(fetchSellLocationsService);
   const [picker, setPicker] = useState<PickerKind | null>(null);
   const scrollRef = useRef<ScrollView>(null);
 

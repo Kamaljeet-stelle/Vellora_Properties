@@ -9,7 +9,11 @@ import {
 } from 'react-native';
 import { AppText, EmptyState, ScreenLayout } from '../../components';
 import { useAsyncData } from '../../hooks';
-import { fetchNotificationsService } from '../../services/listing.services';
+import {
+  fetchNotificationsService,
+  markAllNotificationsReadService,
+  markNotificationReadService,
+} from '../../services/account.services';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { markNotificationsRead } from '../../store/slices/appSlice';
 import { useAppTheme } from '../../theme';
@@ -28,12 +32,18 @@ export function NotificationsScreen() {
   const readSet = useMemo(() => new Set(readIds), [readIds]);
   const hasUnread = items.some(n => !n.read && !readSet.has(n.id));
 
+  // Read state is local first; the server sync is best-effort.
   const markRead = useCallback(
-    (id: string) => dispatch(markNotificationsRead([id])),
+    (id: string) => {
+      dispatch(markNotificationsRead([id]));
+      markNotificationReadService(id).catch(warnSyncFailed);
+    },
     [dispatch],
   );
-  const markAllRead = () =>
+  const markAllRead = () => {
     dispatch(markNotificationsRead(items.map(n => n.id)));
+    markAllNotificationsReadService().catch(warnSyncFailed);
+  };
 
   const renderItem = useCallback<ListRenderItem<AppNotification>>(
     ({ item }) => (
@@ -96,4 +106,8 @@ export function NotificationsScreen() {
       />
     </ScreenLayout>
   );
+}
+
+function warnSyncFailed(error: unknown) {
+  console.warn('Notification read state not synced', error);
 }

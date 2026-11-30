@@ -11,4 +11,5 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   alsoLike: { marginBottom: spacing.sm },
+  footerLoader: { paddingVertical: spacing.lg },
 });

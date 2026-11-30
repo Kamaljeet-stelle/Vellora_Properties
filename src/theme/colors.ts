@@ -1,4 +1,4 @@
-/** Brand values taken from the Vellora Figma prototype. */
+/** Brand values taken from the Welvorra Figma prototype. */
 export const colors = {
   primary: '#5E1621',
   primaryDark: '#45101A',

@@ -1,12 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { PropertyFilters } from '../../types';
+import type { SavedSearch } from '../../types';
 
-export type SavedSearch = {
-  id: string;
-  label: string;
-  filters: PropertyFilters;
-  createdAt: string;
-};
+export type { SavedSearch };
 
 type SavedState = {
   propertyIds: string[];

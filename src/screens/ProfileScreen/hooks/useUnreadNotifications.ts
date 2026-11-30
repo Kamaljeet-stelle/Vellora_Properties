@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAsyncData } from '../../../hooks';
-import { fetchNotificationsService } from '../../../services/listing.services';
+import { fetchNotificationsService } from '../../../services/account.services';
 import { useAppSelector } from '../../../store/hooks';
 
 export function useUnreadNotifications(enabled: boolean) {

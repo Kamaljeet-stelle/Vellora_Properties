@@ -12,7 +12,7 @@ import { AppText, Logo } from '../atoms';
 import { ScreenHeader } from './ScreenHeader';
 
 type AuthLayoutProps = {
-  /** Title node so a word can be highlighted, e.g. "Welcome to <Vellora>". */
+  /** Title node so a word can be highlighted, e.g. "Welcome to <Welvorra>". */
   title: ReactNode;
   subtitle?: string;
   children: ReactNode;

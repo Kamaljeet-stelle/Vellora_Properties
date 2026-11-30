@@ -62,7 +62,7 @@ export const ProjectCard = memo(function ProjectCardBase({
         </View>
         <View style={styles.footer}>
           <Price value={project.startingPrice} prefix="FROM" compact />
-          {showListed ? (
+          {showListed && project.listedCount ? (
             <Badge
               label={`${project.listedCount} Listed`}
               tone="muted"

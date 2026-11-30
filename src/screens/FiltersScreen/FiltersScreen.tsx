@@ -9,10 +9,9 @@ import {
   Toggle,
 } from '../../components';
 import { AMENITIES } from '../../constants/appConstants';
-import { useAsyncData } from '../../hooks';
+import { useAsyncData, useDebouncedValue } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { fetchPropertiesService } from '../../services/property.services';
-import { applyFilters } from '../../services/propertyQuery';
+import { countPropertiesService } from '../../services/property.services';
 import { ChipGroup, FilterSection, PriceRange } from './components';
 import {
   BATHROOM_OPTIONS,
@@ -28,7 +27,6 @@ import { styles } from './styles';
 type Props = RootStackScreenProps<'Filters'>;
 
 const AMENITY_OPTIONS = AMENITIES.map(a => ({ value: a, label: a }));
-const loadAllProperties = () => fetchPropertiesService();
 
 export function FiltersScreen({ navigation, route }: Props) {
   const initial = useMemo(
@@ -36,10 +34,11 @@ export function FiltersScreen({ navigation, route }: Props) {
     [route.params?.filters],
   );
   const { draft, ...set } = useFilterDraft(initial);
-  const { data: all } = useAsyncData(loadAllProperties);
-  const count = useMemo(
-    () => (all ? applyFilters(all, draft).length : null),
-    [all, draft],
+  // Server-side count, re-asked once the draft stops changing.
+  const draftKey = useDebouncedValue(JSON.stringify(draft), 400);
+  const { data: count, loading: counting } = useAsyncData(
+    () => countPropertiesService(JSON.parse(draftKey)),
+    draftKey,
   );
   const types = useMemo(() => typeOptions(draft.category), [draft.category]);
 
@@ -59,7 +58,9 @@ export function FiltersScreen({ navigation, route }: Props) {
           />
           <AppButton
             title={
-              count == null ? 'Show properties' : `Show ${count} properties`
+              count == null || counting
+                ? 'Show properties'
+                : `Show ${count} properties`
             }
             onPress={onShow}
             style={styles.flex}

@@ -13,6 +13,7 @@ import { getApiErrorMessage } from '../../services/apiError';
 import {
   forgotPasswordService,
   signInService,
+  twoFactorChallengeService,
 } from '../../services/auth.services';
 import { useAppDispatch } from '../../store/hooks';
 import { signIn } from '../../store/slices/authSlice';
@@ -38,6 +39,10 @@ export function SignInScreen({ navigation }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resetting, setResetting] = useState(false);
+  // Shown when POST /login answers { two_factor: true }.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string | undefined>();
 
   const clearError = (field: SignInField) => {
     setErrors(prev => ({ ...prev, [field]: undefined }));
@@ -54,12 +59,38 @@ export function SignInScreen({ navigation }: Props) {
     setFormError(null);
     try {
       const result = await signInService(email, password);
-      dispatch(signIn(result));
+      if (result.twoFactor) {
+        setNeedsCode(true);
+        return;
+      }
+      dispatch(signIn({ user: result.user, token: result.token }));
       navigation.navigate('MainTabs');
     } catch (e) {
       setFormError(
         getApiErrorMessage(e, 'Unable to sign in. Please try again.'),
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onVerifyCode = async () => {
+    const value = code.trim();
+    if (!value) {
+      setCodeError('Enter the code from your authenticator app');
+      return;
+    }
+    setLoading(true);
+    setFormError(null);
+    try {
+      // 6 digits = authenticator code; anything else = a recovery code.
+      const result = await twoFactorChallengeService(
+        /^\d{6}$/.test(value) ? { code: value } : { recoveryCode: value },
+      );
+      dispatch(signIn(result));
+      navigation.navigate('MainTabs');
+    } catch (e) {
+      setFormError(getApiErrorMessage(e, 'That code did not work.'));
     } finally {
       setLoading(false);
     }
@@ -86,7 +117,7 @@ export function SignInScreen({ navigation }: Props) {
 
   return (
     <AuthLayout
-      title={<HighlightTitle text="Welcome to " highlight="Vellora" />}
+      title={<HighlightTitle text="Welcome to " highlight="Welvorra" />}
       footer={
         <AuthFooterLink
           prompt="Need an account?"
@@ -95,79 +126,129 @@ export function SignInScreen({ navigation }: Props) {
         />
       }
     >
-      <TextField
-        placeholder="Email"
-        value={email}
-        onChangeText={value => {
-          setEmail(value);
-          clearError('email');
-        }}
-        errorText={errors.email}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="emailAddress"
-      />
-      <TextField
-        placeholder="Password"
-        value={password}
-        onChangeText={value => {
-          setPassword(value);
-          clearError('password');
-        }}
-        errorText={errors.password}
-        secureTextEntry
-        autoCapitalize="none"
-        textContentType="password"
-        onSubmitEditing={onSubmit}
-      />
-      <Pressable
-        accessibilityRole="button"
-        disabled={resetting}
-        hitSlop={8}
-        onPress={onForgotPassword}
-        style={styles.forgot}
-      >
-        <AppText color={colors.primary}>
-          {resetting ? 'Sending…' : 'Forgot Password?'}
-        </AppText>
-      </Pressable>
+      {needsCode ? (
+        <>
+          <AppText muted>
+            Enter the 6-digit code from your authenticator app, or a recovery
+            code.
+          </AppText>
+          <TextField
+            placeholder="Authentication code"
+            value={code}
+            onChangeText={value => {
+              setCode(value);
+              setCodeError(undefined);
+              setFormError(null);
+            }}
+            errorText={codeError}
+            autoCapitalize="none"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            onSubmitEditing={onVerifyCode}
+          />
+          {formError ? (
+            <AppText
+              variant="caption"
+              color={colors.danger}
+              center
+              style={styles.formError}
+            >
+              {formError}
+            </AppText>
+          ) : null}
+          <AppButton
+            title="Verify"
+            loading={loading}
+            onPress={onVerifyCode}
+            style={styles.login}
+          />
+          <AppButton
+            title="Back"
+            variant="outline"
+            onPress={() => {
+              setNeedsCode(false);
+              setCode('');
+              setFormError(null);
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <TextField
+            placeholder="Email"
+            value={email}
+            onChangeText={value => {
+              setEmail(value);
+              clearError('email');
+            }}
+            errorText={errors.email}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+          />
+          <TextField
+            placeholder="Password"
+            value={password}
+            onChangeText={value => {
+              setPassword(value);
+              clearError('password');
+            }}
+            errorText={errors.password}
+            secureTextEntry
+            autoCapitalize="none"
+            textContentType="password"
+            onSubmitEditing={onSubmit}
+          />
+          <Pressable
+            accessibilityRole="button"
+            disabled={resetting}
+            hitSlop={8}
+            onPress={onForgotPassword}
+            style={styles.forgot}
+          >
+            <AppText color={colors.primary}>
+              {resetting ? 'Sending…' : 'Forgot Password?'}
+            </AppText>
+          </Pressable>
 
-      {formError ? (
-        <AppText
-          variant="caption"
-          color={colors.danger}
-          center
-          style={styles.formError}
-        >
-          {formError}
-        </AppText>
-      ) : null}
-      <AppButton
-        title="Login"
-        loading={loading}
-        onPress={onSubmit}
-        style={styles.login}
-      />
-      <OrDivider />
+          {formError ? (
+            <AppText
+              variant="caption"
+              color={colors.danger}
+              center
+              style={styles.formError}
+            >
+              {formError}
+            </AppText>
+          ) : null}
+          <AppButton
+            title="Login"
+            loading={loading}
+            onPress={onSubmit}
+            style={styles.login}
+          />
+          <OrDivider />
 
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <AppText color={colors.primary}>
-          Try the new password free login
-        </AppText>
-        <AppButton
-          title="Login with a one time link"
-          variant="outline"
-          icon={Link}
-          onPress={() => navigation.navigate('MagicLink')}
-          style={styles.cardButton}
-        />
-      </View>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <AppText color={colors.primary}>
+              Try the new password free login
+            </AppText>
+            <AppButton
+              title="Login with a one time link"
+              variant="outline"
+              icon={Link}
+              onPress={() => navigation.navigate('MagicLink')}
+              style={styles.cardButton}
+            />
+          </View>
+        </>
+      )}
     </AuthLayout>
   );
 }

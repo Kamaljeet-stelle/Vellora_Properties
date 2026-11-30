@@ -46,9 +46,11 @@ export const SearchResultRow = memo(function SearchResultRowBase({
               {locationSubtitle(row.location)}
             </AppText>
           </View>
-          <AppText variant="caption" muted>
-            {row.location.count}
-          </AppText>
+          {row.location.count != null ? (
+            <AppText variant="caption" muted>
+              {row.location.count}
+            </AppText>
+          ) : null}
         </>
       )}
     </Pressable>

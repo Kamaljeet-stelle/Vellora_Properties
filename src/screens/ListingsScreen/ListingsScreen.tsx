@@ -17,6 +17,8 @@ import {
 } from '../../components';
 import { useRequireAuth, useSavedProperties } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
+import { createSavedSearchService } from '../../services/account.services';
+import { getApiErrorMessage } from '../../services/apiError';
 import { useAppDispatch } from '../../store/hooks';
 import { addSavedSearch } from '../../store/slices/savedSlice';
 import type { Property, PropertyFilters, SortOption } from '../../types';
@@ -48,10 +50,13 @@ export function ListingsScreen({ navigation, route }: Props) {
   const { savedIds, toggle } = useSavedProperties();
   const { requireAuth } = useRequireAuth();
   const onContact = useCardContact();
-  const { data, loading, refreshing, error, refresh } = useListingsData(
-    filters,
-    sort,
-  );
+  const { data, loading, refreshing, error, refresh, loadingMore, loadMore } =
+    useListingsData(filters, sort);
+  const resultCount = data
+    ? data.totalIsExact === false
+      ? data.items.length
+      : data.total
+    : 0;
 
   const isEmpty = !!data && data.items.length === 0;
   const listData = useMemo(
@@ -71,20 +76,30 @@ export function ListingsScreen({ navigation, route }: Props) {
     });
 
   const onSaveSearch = () =>
-    requireAuth(() => {
+    requireAuth(async () => {
       const label = buildSavedSearchLabel(filters, title);
-      dispatch(
-        addSavedSearch({
-          id: `${Date.now()}`,
-          label,
-          filters,
-          createdAt: new Date().toISOString(),
-        }),
-      );
-      appAlert(
-        'Search saved',
-        `We'll let you know about new matches for “${label}”.`,
-      );
+      try {
+        const saved = await createSavedSearchService({ label, filters });
+        dispatch(
+          addSavedSearch(
+            saved ?? {
+              id: `${Date.now()}`,
+              label,
+              filters,
+              createdAt: new Date().toISOString(),
+            },
+          ),
+        );
+        appAlert(
+          'Search saved',
+          `We'll let you know about new matches for “${label}”.`,
+        );
+      } catch (e) {
+        appAlert(
+          'Unable to save search',
+          getApiErrorMessage(e, 'Please try again.'),
+        );
+      }
     });
 
   const renderItem = useCallback(
@@ -104,7 +119,7 @@ export function ListingsScreen({ navigation, route }: Props) {
   const listHeader = (
     <View>
       <ResultsBar
-        count={data?.items.length ?? 0}
+        count={resultCount}
         sortLabel={SORT_SHORT_LABELS[sort]}
         onSortPress={() => setSortOpen(true)}
         onSaveSearch={onSaveSearch}
@@ -171,6 +186,16 @@ export function ListingsScreen({ navigation, route }: Props) {
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={status}
+        ListFooterComponent={
+          loadingMore ? (
+            <ActivityIndicator
+              color={colors.primary}
+              style={styles.footerLoader}
+            />
+          ) : null
+        }
+        onEndReached={isEmpty ? undefined : loadMore}
+        onEndReachedThreshold={0.6}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={[
           styles.list,

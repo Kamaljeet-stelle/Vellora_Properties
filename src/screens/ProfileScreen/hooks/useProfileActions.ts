@@ -50,7 +50,7 @@ export function useProfileActions() {
   const openLocationSettings = useCallback(() => {
     appAlert(
       'Location access',
-      'To change location access for Vellora, open your device Settings.',
+      'To change location access for Welvorra, open your device Settings.',
       [
         { text: 'Not now', style: 'cancel' },
         { text: 'Open Settings', onPress: () => Linking.openSettings() },

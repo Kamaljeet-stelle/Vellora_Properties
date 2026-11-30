@@ -9,7 +9,12 @@ import { AppText, Badge } from '../atoms';
 import { AgentRow } from './AgentRow';
 import { ContactButtons } from './ContactButtons';
 import { FavoriteButton } from './FavoriteButton';
-import { LocationLine, Price, PropertySpecs } from './PropertySpecs';
+import {
+  LocationLine,
+  Price,
+  PropertySpecs,
+  rentSuffix,
+} from './PropertySpecs';
 
 type PropertyCardProps = {
   property: Property;
@@ -48,7 +53,11 @@ export const PropertyCard = memo(function PropertyCardBase({
           style={styles.compactImage}
         />
         <View style={styles.compactBody}>
-          <Price value={property.price} currency={property.currency} />
+          <Price
+            value={property.price}
+            currency={property.currency}
+            suffix={rentSuffix(property)}
+          />
           <AppText variant="caption" muted numberOfLines={1}>
             {property.title}
           </AppText>
@@ -101,7 +110,11 @@ export const PropertyCard = memo(function PropertyCardBase({
         ) : null}
       </View>
       <View style={styles.body}>
-        <Price value={property.price} currency={property.currency} />
+        <Price
+            value={property.price}
+            currency={property.currency}
+            suffix={rentSuffix(property)}
+          />
         <AppText variant="caption" muted numberOfLines={1}>
           {property.title}
         </AppText>
