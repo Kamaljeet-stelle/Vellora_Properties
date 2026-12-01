@@ -7,7 +7,11 @@ import type { TabScreenProps } from '../../navigation/types';
 import { useAppSelector } from '../../store/hooks';
 import { useAppTheme } from '../../theme';
 import { ProfileCard } from './components';
-import { buildProfileSections } from './data';
+import {
+  buildAccountSection,
+  buildProfileSections,
+  buildSettingsSection,
+} from './data';
 import { useProfileActions } from './hooks/useProfileActions';
 import { useUnreadNotifications } from './hooks/useUnreadNotifications';
 import { styles } from './styles';
@@ -22,12 +26,31 @@ export function ProfileScreen({ navigation }: Props) {
   const listingsCount = useAppSelector(state => state.listings.items.length);
   const location = useAppSelector(state => state.app.locationPermission);
   const unread = useUnreadNotifications(isSignedIn);
-  const {
-    confirmSignOut,
-    confirmDelete,
-    openLocationSettings,
-    contactSupport,
-  } = useProfileActions();
+  const { confirmSignOut, openLocationSettings, contactSupport } =
+    useProfileActions();
+  // Website: deleting needs the password, on the Profile settings page.
+  const openDeleteAccount = () =>
+    navigation.navigate('EditProfile', { focus: 'delete' });
+
+  const accountSections = useMemo(() => {
+    if (!isSignedIn) {
+      return [];
+    }
+    const area = buildAccountSection(
+      user?.role,
+      user?.roleLabel,
+      (to, params) =>
+        to === 'SavedTab'
+          ? navigation.navigate('Saved', { tab: 'properties' })
+          : // Route + params come from the typed ACCOUNT_LINKS table.
+            (navigation.navigate as (r: string, p?: object) => void)(to, params),
+    );
+    const settings = buildSettingsSection({
+      openProfile: () => navigation.navigate('EditProfile'),
+      openSecurity: () => navigation.navigate('Security'),
+    });
+    return area ? [area, settings] : [settings];
+  }, [isSignedIn, user?.role, user?.roleLabel, navigation]);
 
   const sections = useMemo(
     () =>
@@ -58,9 +81,11 @@ export function ProfileScreen({ navigation }: Props) {
           openTerms: () => navigation.navigate('Legal', { kind: 'terms' }),
           openPrivacy: () => navigation.navigate('Legal', { kind: 'privacy' }),
           signOut: confirmSignOut,
-          deleteAccount: confirmDelete,
+          deleteAccount: openDeleteAccount,
         },
       ),
+    // openDeleteAccount only closes over `navigation`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       saved,
       listingsCount,
@@ -71,7 +96,6 @@ export function ProfileScreen({ navigation }: Props) {
       openLocationSettings,
       contactSupport,
       confirmSignOut,
-      confirmDelete,
     ],
   );
 
@@ -115,7 +139,7 @@ export function ProfileScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('EditProfile')}
           onSignIn={() => navigation.navigate('Welcome')}
         />
-        {sections.map(section => (
+        {[...accountSections, ...sections].map(section => (
           <View key={section.key} style={styles.section}>
             {section.title ? (
               <AppText variant="cardTitle">{section.title}</AppText>

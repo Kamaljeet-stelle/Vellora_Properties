@@ -68,15 +68,31 @@ export async function fetchMeService(): Promise<AuthUser | null> {
   if (!hasServerSession()) {
     return null;
   }
-  const data = (await network.get(API_ENDPOINTS.me)) as
-    | { data?: ApiUser; user?: ApiUser }
-    | ApiUser;
+  let data: unknown;
+  try {
+    data = await network.get(API_ENDPOINTS.me);
+  } catch (e) {
+    // GET /me answers 403 until the email is verified; /dashboard does not
+    // and carries the same user object (with role and email_verified).
+    if ((e as { status?: number })?.status !== 403) {
+      throw e;
+    }
+    const dash = (await network.get(API_ENDPOINTS.dashboard)) as {
+      user?: ApiUser;
+    };
+    return dash?.user?.id != null ? mapApiUser(dash.user) : null;
+  }
+  // A wrong base URL answers with the website's HTML page, not JSON.
+  if (!data || typeof data !== 'object') {
+    throw new Error('Unexpected response from the profile API.');
+  }
+  const body = data as { data?: ApiUser; user?: ApiUser } | ApiUser;
   const user =
-    'user' in data && data.user ? data.user : unwrap<ApiUser>(data as ApiUser);
+    'user' in body && body.user ? body.user : unwrap<ApiUser>(body as ApiUser);
   return user?.id != null ? mapApiUser(user) : null;
 }
 
-/** Account dashboard counters/sections; shape not documented yet. */
+/** Raw GET /api/mobile/dashboard. Use fetchBuyerDashboardService (buyer.services) for screens. */
 export async function fetchDashboardService(): Promise<Record<
   string,
   unknown

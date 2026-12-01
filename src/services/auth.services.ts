@@ -1,8 +1,18 @@
 import { API_ENDPOINTS, USE_MOCK_AUTH } from '../constants/apiConstants';
 import type { AuthUser } from '../types';
 import { fetchMeService } from './account.services';
-import { getXsrfToken, network, setAccessToken } from './axiosConfig';
-import { mapApiUser } from './mappers/userMapper';
+import {
+  clearSessionCookies,
+  getXsrfToken,
+  isSessionActive,
+  network,
+  setAccessToken,
+} from './axiosConfig';
+import {
+  deleteAccountService,
+  updateProfileOnServerService,
+} from './settings.services';
+import { mapApiUser, type ApiUser } from './mappers/userMapper';
 import { mockDelay } from './mock';
 
 /** Stored as the signed-in marker; the real session is the cookie. */
@@ -18,12 +28,18 @@ type ApiError = { status?: number };
 
 /**
  * POST to a website auth route with the X-XSRF-TOKEN header (added by the
- * axios interceptor from the XSRF-TOKEN cookie that GET /login sets).
+ * axios interceptor from the XSRF-TOKEN cookie). `tokenUrl` is the GET that
+ * issues that cookie: GET /register for sign-up, GET /login otherwise (any
+ * web page sets it; the /api/mobile routes do not).
  * Retries once with a fresh token on 419 (expired / mismatched).
  */
-async function authPost<T>(url: string, body?: object): Promise<T> {
+async function authPost<T>(
+  url: string,
+  body?: object,
+  tokenUrl: string = API_ENDPOINTS.login,
+): Promise<T> {
   if (!getXsrfToken()) {
-    await network.get(API_ENDPOINTS.login);
+    await network.get(tokenUrl);
   }
   try {
     return (await network.post(url, body ?? {})) as T;
@@ -31,8 +47,40 @@ async function authPost<T>(url: string, body?: object): Promise<T> {
     if ((e as ApiError)?.status !== 419) {
       throw e;
     }
-    await network.get(API_ENDPOINTS.login);
+    await network.get(tokenUrl);
     return (await network.post(url, body ?? {})) as T;
+  }
+}
+
+/**
+ * The backend answers a successful login/register with a 302 to
+ * http://www.welvorra.com (plain http, outside /backend-api). iOS blocks that
+ * redirect (App Transport Security), so axios reports "Network Error" even
+ * though the request succeeded and the session cookie was already stored.
+ * This posts and reports `redirected: true` for a no-response failure, so the
+ * caller can confirm the session with GET /me instead of failing.
+ */
+async function authPostAllowRedirect<T>(
+  url: string,
+  body?: object,
+  tokenUrl?: string,
+): Promise<{ data?: T; redirected: boolean; error?: unknown }> {
+  try {
+    return { data: await authPost<T>(url, body, tokenUrl), redirected: false };
+  } catch (e) {
+    if ((e as ApiError)?.status == null) {
+      return { redirected: true, error: e };
+    }
+    throw e;
+  }
+}
+
+/** After a redirected auth POST: the session if /me confirms it, else the original error. */
+async function confirmSessionOrThrow(error: unknown): Promise<AuthResult> {
+  try {
+    return await startSession();
+  } catch {
+    throw error;
   }
 }
 
@@ -67,13 +115,20 @@ export async function signInService(
     const result = await mockAuth(email.split('@')[0] || 'Guest', email);
     return { twoFactor: false, ...result };
   }
-  // Start from a fresh XSRF token; one left from an earlier session gives 419.
+  // Drop any leftover session (it makes the guest-only login route redirect),
+  // then take a fresh XSRF token; a stale one gives 419.
+  await clearSessionCookies();
   await network.get(API_ENDPOINTS.login);
-  const data = await authPost<{ two_factor?: boolean }>(API_ENDPOINTS.login, {
+  const { data, redirected, error } = await authPostAllowRedirect<{
+    two_factor?: boolean;
+  }>(API_ENDPOINTS.login, {
     email: email.trim(),
     password,
     remember: true,
   });
+  if (redirected) {
+    return { twoFactor: false, ...(await confirmSessionOrThrow(error)) };
+  }
   if (data?.two_factor) {
     return { twoFactor: true };
   }
@@ -85,13 +140,13 @@ export async function twoFactorChallengeService(input: {
   code?: string;
   recoveryCode?: string;
 }): Promise<AuthResult> {
-  await authPost(
+  const { redirected, error } = await authPostAllowRedirect(
     API_ENDPOINTS.twoFactorChallenge,
     input.recoveryCode
       ? { recovery_code: input.recoveryCode.trim() }
       : { code: input.code?.trim() },
   );
-  return startSession();
+  return redirected ? confirmSessionOrThrow(error) : startSession();
 }
 
 export async function signUpService(
@@ -103,14 +158,26 @@ export async function signUpService(
   if (USE_MOCK_AUTH) {
     return mockAuth(name.trim(), email);
   }
-  await network.get(API_ENDPOINTS.login);
-  await authPost(API_ENDPOINTS.register, {
+  // Only register routes: a leftover session would make POST /register
+  // redirect, so clear it, then GET /register issues the XSRF token.
+  await clearSessionCookies();
+  const { data, redirected, error } = await authPostAllowRedirect<{
+    data?: ApiUser;
+  }>(API_ENDPOINTS.register, {
     name: name.trim(),
     email: email.trim(),
     password,
     password_confirmation: password,
     role,
   });
+  if (redirected) {
+    return confirmSessionOrThrow(error);
+  }
+  // 201 { redirect, data: user }: the new user comes back with the response.
+  if (data?.data?.id != null) {
+    await setAccessToken(SESSION_MARKER);
+    return { token: SESSION_MARKER, user: mapApiUser(data.data) };
+  }
   return startSession();
 }
 
@@ -163,9 +230,25 @@ export async function resendVerificationService(): Promise<string> {
   return data?.message ?? 'A new verification link has been sent.';
 }
 
-/** The mobile API has no profile-update endpoint (GET /me only): saved locally. */
+/**
+ * Name and email are saved on the server (PATCH /settings/profile, same as the
+ * website). Phone has no server field, so it stays on the device.
+ */
 export async function updateProfileService(user: AuthUser): Promise<AuthUser> {
-  return mockDelay(user, 500);
+  if (USE_MOCK_AUTH || !isSessionActive()) {
+    return mockDelay(user, 500);
+  }
+  await updateProfileOnServerService({ name: user.name, email: user.email });
+  // Changing the email unverifies it until the new address is confirmed.
+  const fresh = await fetchMeService().catch(() => null);
+  return fresh ? { ...fresh, phone: user.phone } : user;
+}
+
+/** Deletes the account on the server (needs the password), then signs out locally. */
+export async function deleteAccountAndSignOutService(password: string) {
+  await deleteAccountService(password);
+  await clearSessionCookies();
+  await setAccessToken(null);
 }
 
 /** Ends the server session (best effort) and clears the local marker. */
@@ -174,8 +257,9 @@ export async function signOutService() {
     try {
       await authPost(API_ENDPOINTS.logout);
     } catch {
-      // Already expired or offline: signing out locally is enough.
+      // Already expired, offline or redirected: signing out locally is enough.
     }
+    await clearSessionCookies();
   }
   await setAccessToken(null);
 }

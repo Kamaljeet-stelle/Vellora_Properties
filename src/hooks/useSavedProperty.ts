@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
-import { appAlert } from '../components/common/AppAlert';
+import { showApiError } from '../components';
 import { toggleFavouriteService } from '../services/account.services';
-import { getApiErrorMessage } from '../services/apiError';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleSavedProperty } from '../store/slices/savedSlice';
 
@@ -19,10 +18,7 @@ export function useSavedProperties() {
         await toggleFavouriteService(id);
       } catch (e) {
         dispatch(toggleSavedProperty(id));
-        appAlert(
-          'Unable to update saved properties',
-          getApiErrorMessage(e, 'Please try again.'),
-        );
+        showApiError(e, 'Please try again.', 'Unable to update saved properties');
       }
     },
     [dispatch],

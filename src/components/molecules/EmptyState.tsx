@@ -70,5 +70,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { fontSize: 18, marginBottom: 6 },
-  button: { marginTop: spacing.lg, paddingHorizontal: 28 },
+  // AppButton's auto width aligns to flex-start; empty states are centered.
+  button: { marginTop: spacing.lg, paddingHorizontal: 28, alignSelf: 'center' },
 });

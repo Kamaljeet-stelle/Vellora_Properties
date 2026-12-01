@@ -1,7 +1,12 @@
 import { useState } from 'react';
-import { AppButton, AuthLayout, TextField, appAlert } from '../../components';
+import {
+  AppButton,
+  AuthLayout,
+  TextField,
+  appAlert,
+  showApiError,
+} from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { getApiErrorMessage } from '../../services/apiError';
 import { sendMagicLinkService } from '../../services/auth.services';
 import { validateEmail } from '../../utils';
 import { HighlightTitle } from '../../components';
@@ -27,9 +32,7 @@ export function MagicLinkScreen({ navigation }: Props) {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (e) {
-      setError(
-        getApiErrorMessage(e, 'Unable to send the link. Please try again.'),
-      );
+      showApiError(e, 'Unable to send the link. Please try again.');
     } finally {
       setLoading(false);
     }

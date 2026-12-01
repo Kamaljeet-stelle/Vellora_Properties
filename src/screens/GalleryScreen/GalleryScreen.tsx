@@ -3,7 +3,6 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   Pressable,
   Share,
   View,
@@ -13,7 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, appAlert } from '../../components';
+import { AppText, appAlert, PropertyImage } from '../../components';
 import { useAsyncData } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { fetchPropertyService } from '../../services/property.services';
@@ -58,8 +57,8 @@ export function GalleryScreen({ navigation, route }: Props) {
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<string>) => (
       <View style={[styles.page, { width }]}>
-        <Image
-          source={{ uri: item }}
+        <PropertyImage
+          uri={item}
           style={styles.image}
           resizeMode="contain"
         />

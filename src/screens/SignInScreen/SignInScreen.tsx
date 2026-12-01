@@ -7,9 +7,9 @@ import {
   AuthLayout,
   TextField,
   appAlert,
+  showApiError,
 } from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { getApiErrorMessage } from '../../services/apiError';
 import {
   forgotPasswordService,
   signInService,
@@ -36,7 +36,6 @@ export function SignInScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors<SignInField>>({});
-  const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resetting, setResetting] = useState(false);
   // Shown when POST /login answers { two_factor: true }.
@@ -46,7 +45,6 @@ export function SignInScreen({ navigation }: Props) {
 
   const clearError = (field: SignInField) => {
     setErrors(prev => ({ ...prev, [field]: undefined }));
-    setFormError(null);
   };
 
   const onSubmit = async () => {
@@ -56,7 +54,6 @@ export function SignInScreen({ navigation }: Props) {
       return;
     }
     setLoading(true);
-    setFormError(null);
     try {
       const result = await signInService(email, password);
       if (result.twoFactor) {
@@ -66,9 +63,7 @@ export function SignInScreen({ navigation }: Props) {
       dispatch(signIn({ user: result.user, token: result.token }));
       navigation.navigate('MainTabs');
     } catch (e) {
-      setFormError(
-        getApiErrorMessage(e, 'Unable to sign in. Please try again.'),
-      );
+      showApiError(e, 'Unable to sign in. Please try again.', 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -81,7 +76,6 @@ export function SignInScreen({ navigation }: Props) {
       return;
     }
     setLoading(true);
-    setFormError(null);
     try {
       // 6 digits = authenticator code; anything else = a recovery code.
       const result = await twoFactorChallengeService(
@@ -90,7 +84,7 @@ export function SignInScreen({ navigation }: Props) {
       dispatch(signIn(result));
       navigation.navigate('MainTabs');
     } catch (e) {
-      setFormError(getApiErrorMessage(e, 'That code did not work.'));
+      showApiError(e, 'That code did not work.', 'Verification failed');
     } finally {
       setLoading(false);
     }
@@ -106,10 +100,7 @@ export function SignInScreen({ navigation }: Props) {
     try {
       appAlert('Check your inbox', await forgotPasswordService(email));
     } catch (e) {
-      appAlert(
-        'Reset failed',
-        getApiErrorMessage(e, 'Unable to send a reset link.'),
-      );
+      showApiError(e, 'Unable to send a reset link.', 'Reset failed');
     } finally {
       setResetting(false);
     }
@@ -138,7 +129,6 @@ export function SignInScreen({ navigation }: Props) {
             onChangeText={value => {
               setCode(value);
               setCodeError(undefined);
-              setFormError(null);
             }}
             errorText={codeError}
             autoCapitalize="none"
@@ -146,16 +136,6 @@ export function SignInScreen({ navigation }: Props) {
             textContentType="oneTimeCode"
             onSubmitEditing={onVerifyCode}
           />
-          {formError ? (
-            <AppText
-              variant="caption"
-              color={colors.danger}
-              center
-              style={styles.formError}
-            >
-              {formError}
-            </AppText>
-          ) : null}
           <AppButton
             title="Verify"
             loading={loading}
@@ -168,7 +148,6 @@ export function SignInScreen({ navigation }: Props) {
             onPress={() => {
               setNeedsCode(false);
               setCode('');
-              setFormError(null);
             }}
           />
         </>
@@ -212,16 +191,6 @@ export function SignInScreen({ navigation }: Props) {
             </AppText>
           </Pressable>
 
-          {formError ? (
-            <AppText
-              variant="caption"
-              color={colors.danger}
-              center
-              style={styles.formError}
-            >
-              {formError}
-            </AppText>
-          ) : null}
           <AppButton
             title="Login"
             loading={loading}

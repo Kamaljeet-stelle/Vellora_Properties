@@ -6,3 +6,4 @@ export * from './validators';
 export * from './forms';
 export * from './phone';
 export * from './segments';
+export * from './plural';

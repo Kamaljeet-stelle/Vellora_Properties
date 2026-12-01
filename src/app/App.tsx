@@ -4,14 +4,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { AppAlertHost } from '../components';
+import { AppAlertHost, AppToastHost } from '../components';
 import { RootNavigator } from '../navigation/RootNavigator';
+import { fetchMeService } from '../services/account.services';
 import {
   setAccessToken,
   setUnauthorizedHandler,
 } from '../services/axiosConfig';
 import { persistor, store } from '../store';
-import { signOut } from '../store/slices/authSlice';
+import { setAuthUser, signOut } from '../store/slices/authSlice';
 import { useAppTheme } from '../theme';
 
 // Expired / revoked token → clear it and sign out (RootNavigator shows Auth).
@@ -21,7 +22,15 @@ setUnauthorizedHandler(() => {
 
 export function App() {
   const syncAccessToken = useCallback(async () => {
-    await setAccessToken(store.getState().auth.token);
+    const token = store.getState().auth.token;
+    await setAccessToken(token);
+    if (token) {
+      // Restored sign-in: refresh the profile from GET /api/mobile/me.
+      // Not awaited so the app opens at once; a 401 signs out via the handler.
+      fetchMeService()
+        .then(user => user && store.dispatch(setAuthUser(user)))
+        .catch(() => {});
+    }
   }, []);
 
   return (
@@ -36,6 +45,7 @@ export function App() {
             <AppStatusBar />
             <RootNavigator />
             <AppAlertHost />
+            <AppToastHost />
           </SafeAreaProvider>
         </GestureHandlerRootView>
       </PersistGate>

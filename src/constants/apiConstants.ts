@@ -3,7 +3,7 @@ export const API_CONSTANTS = {
    * Welvorra backend (the docs' server "/" is relative to /backend-api).
    * Mobile endpoints live under /api/mobile; auth routes sit at the root.
    */
-  baseUrl: 'https://www.welvorra.com',
+  baseUrl: 'https://www.welvorra.com/backend-api',
   timeoutMs: 30000,
 } as const;
 
@@ -80,6 +80,76 @@ export const API_ENDPOINTS = {
   preferencesAlerts: `${M}/preferences/alerts`,
   savedSearches: `${M}/saved-searches`,
   savedSearch: (id: string) => `${M}/saved-searches/${id}`,
+} as const;
+
+/**
+ * Owner account area. The mobile API has no owner routes, so these are the
+ * website's own pages: GET answers JSON { component, props } when sent with
+ * accept: application/json; writes are POSTs with `_method` + X-XSRF-TOKEN.
+ */
+export const OWNER_ROUTES = {
+  dashboard: '/owner/dashboard',
+  listings: '/owner/listings',
+  listingCreate: '/owner/listings/create',
+  listing: (id: string) => `/owner/listings/${id}`,
+  listingEdit: (id: string) => `/owner/listings/${id}/edit`,
+  listingStatus: (id: string) => `/owner/listings/${id}/status`,
+  enquiries: '/owner/enquiries',
+  enquiry: (id: string) => `/owner/enquiries/${id}`,
+  agentRequests: '/owner/agent-requests',
+  agentRequest: (id: string) => `/owner/agent-requests/${id}`,
+} as const;
+
+/** Listing + lead pages shared by owners and agents, under /owner or /agent. */
+export function listingAreaRoutes(area: 'owner' | 'agent') {
+  const base = `/${area}`;
+  // Owners call leads "enquiries"; agents call them "leads".
+  const leads = area === 'owner' ? `${base}/enquiries` : `${base}/leads`;
+  return {
+    listings: `${base}/listings`,
+    listingCreate: `${base}/listings/create`,
+    listing: (id: string) => `${base}/listings/${id}`,
+    listingEdit: (id: string) => `${base}/listings/${id}/edit`,
+    listingStatus: (id: string) => `${base}/listings/${id}/status`,
+    leads,
+    lead: (id: string) => `${leads}/${id}`,
+  };
+}
+
+/** Agent-only website pages (dashboard, projects, performance, profile). */
+export const AGENT_ROUTES = {
+  dashboard: '/agent/dashboard',
+  projects: '/agent/projects',
+  projectCreate: '/agent/projects/create',
+  project: (id: string) => `/agent/projects/${id}`,
+  projectEdit: (id: string) => `/agent/projects/${id}/edit`,
+  performance: '/agent/performance', // ?period=30d|90d|12m...
+  profile: '/agent/profile', // GET page, POST multipart _method=PUT
+  verification: '/agent/profile/verification', // POST request verification
+} as const;
+
+/** Buyer website pages, for data the mobile API leaves out. */
+export const BUYER_ROUTES = {
+  /** props.recommended = "Recommended for you" / "New for your searches". */
+  dashboard: '/buyer/dashboard',
+  /** props.currencies carries exchange-rate labels. */
+  preferences: '/buyer/preferences',
+} as const;
+
+/**
+ * Account settings (welvorra.com /settings/*) and Laravel Fortify's 2FA routes.
+ * 2FA routes answer 423 until the password is confirmed (confirmPassword).
+ */
+export const SETTINGS_ROUTES = {
+  profile: '/settings/profile', // GET page, PATCH name/email, DELETE account
+  password: '/settings/password', // PUT current_password, password, password_confirmation
+  confirmPassword: '/user/confirm-password', // POST password
+  confirmedPasswordStatus: '/user/confirmed-password-status',
+  twoFactor: '/user/two-factor-authentication', // POST enable, DELETE disable
+  twoFactorConfirm: '/user/confirmed-two-factor-authentication', // POST code
+  twoFactorQr: '/user/two-factor-qr-code', // GET { svg, url }
+  twoFactorSecret: '/user/two-factor-secret-key', // GET { secretKey }
+  recoveryCodes: '/user/two-factor-recovery-codes', // GET list, POST regenerate
 } as const;
 
 /** CMS page slugs served by GET /api/mobile/pages/{slug}. */

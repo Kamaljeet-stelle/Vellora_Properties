@@ -1,0 +1,1 @@
+export { SavedSearchAlertsScreen } from './SavedSearchAlertsScreen';

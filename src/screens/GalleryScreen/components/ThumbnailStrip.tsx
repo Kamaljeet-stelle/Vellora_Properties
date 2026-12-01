@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   type ListRenderItemInfo,
@@ -9,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors as brand, radius, spacing } from '../../../theme';
+import { PropertyImage } from '../../../components';
 
 const THUMB_SIZE = 56;
 const THUMB_GAP = spacing.xs;
@@ -59,7 +59,7 @@ export function ThumbnailStrip({
           onPress={() => onSelect(index)}
           style={[styles.thumb, selected && styles.selected]}
         >
-          <Image source={{ uri: item }} style={styles.image} />
+          <PropertyImage uri={item} style={styles.image} />
         </Pressable>
       );
     },

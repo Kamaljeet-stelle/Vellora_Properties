@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
-import { appAlert } from '../../../components';
-import { getApiErrorMessage } from '../../../services/apiError';
+import { showApiError } from '../../../components';
 import { submitListingService } from '../../../services/listing.services';
 import { useAppDispatch } from '../../../store/hooks';
 import { addMyListing } from '../../../store/slices/listingsSlice';
@@ -18,13 +17,7 @@ export function useSubmitListing() {
         dispatch(addMyListing(listing));
         return listing;
       } catch (e) {
-        appAlert(
-          'Submission failed',
-          getApiErrorMessage(
-            e,
-            'Could not submit your listing. Please try again.',
-          ),
-        );
+        showApiError(e, 'Could not submit your listing. Please try again.', 'Submission failed');
         return null;
       } finally {
         setSubmitting(false);

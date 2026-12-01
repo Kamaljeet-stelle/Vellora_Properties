@@ -9,7 +9,6 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import {
-  AppButton,
   EmptyState,
   PropertyCard,
   ScreenLayout,
@@ -172,11 +171,8 @@ export function SavedScreen({ navigation, route }: Props) {
                 icon={FolderHeart}
                 title="No saved searches"
                 message="Search for properties and tap the bell to get alerts for new matches."
-              />
-              <AppButton
-                title="Start searching"
-                onPress={startSearching}
-                style={styles.fullButton}
+                actionLabel="Start searching"
+                onAction={startSearching}
               />
             </View>
           }

@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { Project } from '../../types';
 import { radius, spacing, useAppTheme } from '../../theme';
-import { AppText, Badge } from '../atoms';
+import { AppText, Badge, PropertyImage } from '../atoms';
 import { FavoriteButton } from './FavoriteButton';
 import { LocationLine, Price } from './PropertySpecs';
 
@@ -34,8 +34,8 @@ export const ProjectCard = memo(function ProjectCardBase({
       ]}
     >
       <View>
-        <Image
-          source={{ uri: project.image }}
+        <PropertyImage
+          uri={project.image}
           style={[styles.image, width ? styles.imageSmall : styles.imageLarge]}
         />
         <Badge label="Off-Plan" tone="verified" style={styles.badge} />

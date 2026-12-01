@@ -93,6 +93,7 @@ export function RootNavigator() {
             name="EditProfile"
             component={Screens.EditProfileScreen}
           />
+          <Stack.Screen name="Security" component={Screens.SecurityScreen} />
           <Stack.Screen
             name="NotificationSettings"
             component={Screens.NotificationSettingsScreen}
@@ -102,6 +103,65 @@ export function RootNavigator() {
             component={Screens.ContactedPropertiesScreen}
           />
           <Stack.Screen name="HelpFaq" component={Screens.HelpFaqScreen} />
+          {/* Buyer account area */}
+          <Stack.Screen
+            name="BuyerDashboard"
+            component={Screens.BuyerDashboardScreen}
+          />
+          <Stack.Screen
+            name="BuyerEnquiries"
+            component={Screens.BuyerEnquiriesScreen}
+          />
+          <Stack.Screen
+            name="SavedSearchAlerts"
+            component={Screens.SavedSearchAlertsScreen}
+          />
+          <Stack.Screen
+            name="AccountPreferences"
+            component={Screens.AccountPreferencesScreen}
+          />
+          {/* Owner account area */}
+          <Stack.Screen
+            name="OwnerDashboard"
+            component={Screens.OwnerDashboardScreen}
+          />
+          <Stack.Screen
+            name="OwnerListings"
+            component={Screens.OwnerListingsScreen}
+          />
+          <Stack.Screen
+            name="PropertyForm"
+            component={Screens.PropertyFormScreen}
+          />
+          <Stack.Screen
+            name="OwnerEnquiries"
+            component={Screens.OwnerEnquiriesScreen}
+          />
+          <Stack.Screen
+            name="AgentRequests"
+            component={Screens.AgentRequestsScreen}
+          />
+          {/* Agent account area */}
+          <Stack.Screen
+            name="AgentDashboard"
+            component={Screens.AgentDashboardScreen}
+          />
+          <Stack.Screen
+            name="AgentProjects"
+            component={Screens.AgentProjectsScreen}
+          />
+          <Stack.Screen
+            name="ProjectForm"
+            component={Screens.ProjectFormScreen}
+          />
+          <Stack.Screen
+            name="AgentPerformance"
+            component={Screens.AgentPerformanceScreen}
+          />
+          <Stack.Screen
+            name="AgentAccountProfile"
+            component={Screens.AgentAccountProfileScreen}
+          />
           <Stack.Screen name="Legal" component={Screens.LegalScreen} />
           <Stack.Screen
             name="PropertyUnavailable"

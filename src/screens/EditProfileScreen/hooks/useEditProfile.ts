@@ -1,8 +1,11 @@
 import { useCallback, useState } from 'react';
-import { appAlert } from '../../../components';
+import { showApiError, showToast } from '../../../components';
 import { PHONE_PREFIX } from '../../../constants/appConstants';
-import { getApiErrorMessage } from '../../../services/apiError';
-import { updateProfileService } from '../../../services/auth.services';
+import {
+  resendVerificationService,
+  updateProfileService,
+} from '../../../services/auth.services';
+import { getFieldErrors } from '../../../services/webRoutes';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setAuthUser } from '../../../store/slices/authSlice';
 import {
@@ -22,6 +25,7 @@ export function useEditProfile(onSaved: () => void) {
   });
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const setField = useCallback((key: keyof ProfileForm, value: string) => {
     setForm(current => ({ ...current, [key]: value }));
@@ -43,18 +47,43 @@ export function useEditProfile(onSaved: () => void) {
         phone: form.phone ? `${PHONE_PREFIX}${form.phone}` : undefined,
       });
       dispatch(setAuthUser(updated));
-      appAlert('Profile updated', 'Your details have been saved.', [
-        { text: 'OK', onPress: onSaved },
-      ]);
+      showToast('Your details have been saved.', {
+        type: 'success',
+        title: 'Profile updated',
+      });
+      onSaved();
     } catch (e) {
-      appAlert(
-        'Update failed',
-        getApiErrorMessage(e, 'Could not save your profile.'),
-      );
+      // 422 from PATCH /settings/profile, e.g. "The email has already been taken."
+      const server = getFieldErrors(e);
+      if (server.name || server.email) {
+        setErrors({ name: server.name, email: server.email });
+      } else {
+        showApiError(e, 'Could not save your profile.', 'Update failed');
+      }
     } finally {
       setSaving(false);
     }
   }, [dispatch, form, onSaved, user]);
 
-  return { form, errors, saving, setField, save };
+  const resendVerification = useCallback(async () => {
+    setResending(true);
+    try {
+      showToast(await resendVerificationService(), { type: 'success' });
+    } catch (e) {
+      showApiError(e, 'Could not send the verification email.');
+    } finally {
+      setResending(false);
+    }
+  }, []);
+
+  return {
+    form,
+    errors,
+    saving,
+    setField,
+    save,
+    emailUnverified: user?.emailVerified === false,
+    resending,
+    resendVerification,
+  };
 }

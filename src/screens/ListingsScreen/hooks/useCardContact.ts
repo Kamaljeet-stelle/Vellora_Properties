@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
-import { appAlert } from '../../../components';
+import { appAlert, showApiError } from '../../../components';
 import { useContactAgent, type ContactChannel } from '../../../hooks';
-import { getApiErrorMessage } from '../../../services/apiError';
 import {
   fetchAgentService,
   getAgentSync,
@@ -26,10 +25,7 @@ export function useCardContact() {
         }
         await contact(channel, agent, property);
       } catch (e) {
-        appAlert(
-          'Unable to contact agent',
-          getApiErrorMessage(e, 'Please try again.'),
-        );
+        showApiError(e, 'Please try again.', 'Unable to contact agent');
       }
     },
     [contact],

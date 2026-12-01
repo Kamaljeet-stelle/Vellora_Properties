@@ -20,6 +20,9 @@ export function ProfileCard({ user, onPress, onSignIn }: ProfileCardProps) {
         </AppText>
       </View>
       <View style={styles.text}>
+        <AppText variant="tiny" color={brand.sand}>
+          Welcome back,
+        </AppText>
         <AppText variant="cardTitle" color={brand.white} numberOfLines={1}>
           {user.name}
         </AppText>
@@ -27,6 +30,14 @@ export function ProfileCard({ user, onPress, onSignIn }: ProfileCardProps) {
           {user.email}
         </AppText>
       </View>
+      {user.role ? (
+        // Website header badge: BUYER / OWNER.
+        <View style={styles.roleBadge}>
+          <AppText variant="tiny" color={brand.primary}>
+            {(user.roleLabel ?? user.role).toUpperCase()}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   ) : (
     <View style={styles.guest}>
@@ -85,6 +96,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: 2 },
+  roleBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: brand.white,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
   guest: { gap: 4 },
   signIn: { marginTop: spacing.xs },
 });

@@ -1,11 +1,11 @@
 import { Camera } from 'lucide-react-native';
 import { memo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { ContactChannel } from '../../hooks/useContactAgent';
 import { getAgentSync } from '../../services/catalog.services';
 import type { Property } from '../../types';
 import { colors as brand, radius, spacing, useAppTheme } from '../../theme';
-import { AppText, Badge } from '../atoms';
+import { AppText, Badge, PropertyImage } from '../atoms';
 import { AgentRow } from './AgentRow';
 import { ContactButtons } from './ContactButtons';
 import { FavoriteButton } from './FavoriteButton';
@@ -48,9 +48,10 @@ export const PropertyCard = memo(function PropertyCardBase({
         onPress={() => onPress?.(property.id)}
         style={[cardStyle, styles.compact]}
       >
-        <Image
-          source={{ uri: property.images[0] }}
+        <PropertyImage
+          uri={property.images[0]}
           style={styles.compactImage}
+          iconSize={28}
         />
         <View style={styles.compactBody}>
           <Price
@@ -61,7 +62,8 @@ export const PropertyCard = memo(function PropertyCardBase({
           <AppText variant="caption" muted numberOfLines={1}>
             {property.title}
           </AppText>
-          <PropertySpecs property={property} />
+          {/* Narrow column next to the photo: wrap and use the small size. */}
+          <PropertySpecs property={property} wrap size="sm" />
           <LocationLine text={property.community} />
         </View>
       </Pressable>
@@ -77,9 +79,10 @@ export const PropertyCard = memo(function PropertyCardBase({
       style={[cardStyle, width ? { width } : null]}
     >
       <View>
-        <Image
-          source={{ uri: property.images[0] }}
+        <PropertyImage
+          uri={property.images[0]}
           style={[styles.image, { height: imageHeight }]}
+          iconSize={40}
         />
         <View style={styles.badges}>
           {variant === 'full' && property.featured ? (
@@ -111,10 +114,10 @@ export const PropertyCard = memo(function PropertyCardBase({
       </View>
       <View style={styles.body}>
         <Price
-            value={property.price}
-            currency={property.currency}
-            suffix={rentSuffix(property)}
-          />
+          value={property.price}
+          currency={property.currency}
+          suffix={rentSuffix(property)}
+        />
         <AppText variant="caption" muted numberOfLines={1}>
           {property.title}
         </AppText>
@@ -166,6 +169,11 @@ const styles = StyleSheet.create({
   specs: { marginVertical: 6 },
   agent: { borderTopWidth: 1, padding: spacing.sm },
   compact: { flexDirection: 'row', padding: 10, gap: 12 },
-  compactImage: { width: 96, height: 96, borderRadius: radius.sm },
-  compactBody: { flex: 1, gap: 3, justifyContent: 'center' },
+  compactImage: {
+    width: 96,
+    height: 96,
+    borderRadius: radius.sm,
+    alignSelf: 'center',
+  },
+  compactBody: { flex: 1, minWidth: 0, gap: 3, justifyContent: 'center' },
 });

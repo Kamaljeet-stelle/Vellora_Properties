@@ -9,3 +9,4 @@ export * from './Logo';
 export * from './TextField';
 export * from './Toggle';
 export * from './GradientOverlay';
+export * from './PropertyImage';

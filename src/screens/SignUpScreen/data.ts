@@ -1,5 +1,15 @@
+import type { AccountRole } from '../../services/auth.services';
 import { PASSWORD_RULES } from '../../utils';
 import { validateEmail, type FieldErrors } from '../../utils';
+
+/** Same choices as the website's "I want to register as" select. */
+export const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
+  { value: 'buyer', label: 'Buyer' },
+  { value: 'owner', label: 'Owner' },
+  { value: 'agent', label: 'Agent' },
+];
+
+export const DEFAULT_ROLE: AccountRole = 'buyer';
 
 export type SignUpField = 'name' | 'email' | 'password' | 'confirm';
 export type SignUpValues = Record<SignUpField, string>;

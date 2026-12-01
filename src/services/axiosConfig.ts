@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosError } from 'axios';
+import { TurboModuleRegistry, type TurboModule } from 'react-native';
 import {
   API_CONSTANTS,
   API_STORAGE_KEYS,
@@ -53,6 +54,34 @@ function captureXsrfToken(setCookie: unknown) {
       xsrfToken = match[1];
     }
   }
+}
+
+type CookieClearer = { clearCookies: (cb: (ok: boolean) => void) => void };
+
+/**
+ * Empties the native cookie jar (welvorra-session + XSRF-TOKEN) and forgets the
+ * cached XSRF token. Needed before login/register: a leftover logged-in session
+ * makes the backend's `guest` routes (GET /login, POST /register) redirect to
+ * http://www.welvorra.com, which iOS blocks, so the request fails with
+ * "Network Error".
+ */
+export function clearSessionCookies(): Promise<void> {
+  xsrfToken = null;
+  return new Promise(resolve => {
+    try {
+      // RN's built-in Networking module; no extra native dependency needed.
+      const networking = TurboModuleRegistry.get<
+        TurboModule & CookieClearer
+      >('Networking');
+      if (!networking) {
+        resolve();
+        return;
+      }
+      networking.clearCookies(() => resolve());
+    } catch {
+      resolve();
+    }
+  });
 }
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {

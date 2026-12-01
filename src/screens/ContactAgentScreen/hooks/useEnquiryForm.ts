@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { appAlert } from '../../../components';
-import { getApiErrorMessage } from '../../../services/apiError';
+import { appAlert, showApiError } from '../../../components';
 import { sendEnquiryService } from '../../../services/catalog.services';
 import { useAppSelector } from '../../../store/hooks';
 import type { Agent, Property } from '../../../types';
@@ -68,10 +67,7 @@ export function useEnquiryForm({ agent, property, onSent }: Options) {
       appAlert('Enquiry sent', `${agent.name} will get back to you shortly.`);
       onSent();
     } catch (e) {
-      appAlert(
-        'Unable to send enquiry',
-        getApiErrorMessage(e, 'Please try again.'),
-      );
+      showApiError(e, 'Please try again.', 'Unable to send enquiry');
     } finally {
       setSubmitting(false);
     }

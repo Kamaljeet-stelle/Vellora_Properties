@@ -5,9 +5,8 @@ import {
   useSavedProperties,
 } from '../../../hooks';
 import type { ContactChannel } from '../../../hooks/useContactAgent';
-import { appAlert } from '../../../components';
+import { showApiError } from '../../../components';
 import { deleteSavedSearchService } from '../../../services/account.services';
-import { getApiErrorMessage } from '../../../services/apiError';
 import { getAgentSync } from '../../../services/catalog.services';
 import { fetchPropertiesByIdsService } from '../../../services/property.services';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -50,10 +49,7 @@ export function useSavedData() {
         await deleteSavedSearchService(id);
         dispatch(removeSavedSearch(id));
       } catch (e) {
-        appAlert(
-          'Unable to delete search',
-          getApiErrorMessage(e, 'Please try again.'),
-        );
+        showApiError(e, 'Please try again.', 'Unable to delete search');
       }
     },
     [dispatch],

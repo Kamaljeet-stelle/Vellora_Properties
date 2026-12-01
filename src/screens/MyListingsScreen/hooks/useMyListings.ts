@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { appAlert } from '../../../components';
-import { getApiErrorMessage } from '../../../services/apiError';
+import { showApiError } from '../../../components';
 import { fetchMyListingsService } from '../../../services/listing.services';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
@@ -30,10 +29,7 @@ export function useMyListings() {
         }
       })
       .catch(e =>
-        appAlert(
-          'Unable to load listings',
-          getApiErrorMessage(e, 'Please try again.'),
-        ),
+        showApiError(e, 'Please try again.', 'Unable to load listings'),
       )
       .finally(() => active && setLoading(false));
     return () => {

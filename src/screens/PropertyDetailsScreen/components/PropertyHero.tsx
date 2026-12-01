@@ -8,7 +8,6 @@ import {
 import { useCallback, useState } from 'react';
 import {
   FlatList,
-  Image,
   Pressable,
   View,
   useWindowDimensions,
@@ -17,7 +16,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, Badge } from '../../../components';
+import { AppText, Badge, PropertyImage } from '../../../components';
 import { colors as brand, useAppTheme } from '../../../theme';
 import { HERO_HEIGHT, styles } from './PropertyHero.styles';
 
@@ -60,7 +59,7 @@ export function PropertyHero({
         accessibilityLabel={`Open photo ${i + 1}`}
         onPress={() => onOpenImage(i)}
       >
-        <Image source={{ uri: item }} style={[styles.image, { width }]} />
+        <PropertyImage uri={item} style={[styles.image, { width }]} />
       </Pressable>
     ),
     [width, onOpenImage],

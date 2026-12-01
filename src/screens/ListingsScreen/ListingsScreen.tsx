@@ -14,11 +14,11 @@ import {
   PropertyCard,
   SectionHeader,
   appAlert,
+  showApiError,
 } from '../../components';
 import { useRequireAuth, useSavedProperties } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { createSavedSearchService } from '../../services/account.services';
-import { getApiErrorMessage } from '../../services/apiError';
 import { useAppDispatch } from '../../store/hooks';
 import { addSavedSearch } from '../../store/slices/savedSlice';
 import type { Property, PropertyFilters, SortOption } from '../../types';
@@ -95,10 +95,7 @@ export function ListingsScreen({ navigation, route }: Props) {
           `We'll let you know about new matches for “${label}”.`,
         );
       } catch (e) {
-        appAlert(
-          'Unable to save search',
-          getApiErrorMessage(e, 'Please try again.'),
-        );
+        showApiError(e, 'Please try again.', 'Unable to save search');
       }
     });
 

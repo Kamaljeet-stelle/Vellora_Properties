@@ -11,5 +11,4 @@ export const styles = StyleSheet.create({
   separator: { height: spacing.sm },
   loader: { marginTop: spacing.xxl },
   emptySearches: { flexGrow: 1, justifyContent: 'center' },
-  fullButton: { marginTop: spacing.md },
 });

@@ -1,23 +1,126 @@
 import {
+  BadgeCheck,
+  Bell,
   BellRing,
   Bookmark,
   Building2,
+  ChartColumn,
   CircleHelp,
   ClipboardList,
   FileText,
+  Handshake,
   Headphones,
+  House,
+  LayoutDashboard,
+  LockKeyhole,
   LogOut,
   MapPin,
+  MessageSquare,
   PhoneCall,
+  Plus,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
+  UserRound,
   UserSearch,
 } from 'lucide-react-native';
 import type { MenuItem } from '../../components';
+import type { RootStackParamList } from '../../navigation/types';
 import type { LocationPermission } from '../../store/slices/appSlice';
+import type { UserRole } from '../../types';
 
 export type ProfileSection = { key: string; title?: string; items: MenuItem[] };
+
+type AccountLink = {
+  key: string;
+  label: string;
+  icon: MenuItem['icon'];
+  /** A root-stack route, or 'SavedTab' for the Saved tab. */
+  to: keyof RootStackParamList | 'SavedTab';
+  /** Route params, e.g. { area: 'agent' } for screens shared with owners. */
+  params?: object;
+};
+
+const AGENT = { area: 'agent' } as const;
+
+/** Same menu as welvorra.com's account sidebar for each role. */
+const ACCOUNT_LINKS: Partial<Record<UserRole, AccountLink[]>> = {
+  buyer: [
+    { key: 'dash', label: 'Dashboard', icon: LayoutDashboard, to: 'BuyerDashboard' },
+    { key: 'fav', label: 'Saved properties', icon: Bookmark, to: 'SavedTab' },
+    { key: 'searches', label: 'Saved searches', icon: Search, to: 'SavedSearchAlerts' },
+    { key: 'enq', label: 'My enquiries', icon: MessageSquare, to: 'BuyerEnquiries' },
+    { key: 'alerts', label: 'Alerts', icon: Bell, to: 'Notifications' },
+    { key: 'prefs', label: 'Preferences', icon: SlidersHorizontal, to: 'AccountPreferences' },
+  ],
+  owner: [
+    { key: 'dash', label: 'Dashboard', icon: LayoutDashboard, to: 'OwnerDashboard' },
+    { key: 'props', label: 'My properties', icon: House, to: 'OwnerListings' },
+    { key: 'add', label: 'Add property', icon: Plus, to: 'PropertyForm' },
+    { key: 'enq', label: 'Enquiries', icon: MessageSquare, to: 'OwnerEnquiries' },
+    { key: 'agent', label: 'Sell with an agent', icon: Handshake, to: 'AgentRequests' },
+    { key: 'alerts', label: 'Alerts', icon: Bell, to: 'Notifications' },
+  ],
+  agent: [
+    { key: 'dash', label: 'Dashboard', icon: LayoutDashboard, to: 'AgentDashboard' },
+    { key: 'listings', label: 'My listings', icon: House, to: 'OwnerListings', params: AGENT },
+    { key: 'add', label: 'Add listing', icon: Plus, to: 'PropertyForm', params: AGENT },
+    { key: 'projects', label: 'My projects', icon: Building2, to: 'AgentProjects' },
+    { key: 'addProject', label: 'Add project', icon: Plus, to: 'ProjectForm' },
+    { key: 'leads', label: 'Leads', icon: MessageSquare, to: 'OwnerEnquiries', params: AGENT },
+    { key: 'perf', label: 'Performance', icon: ChartColumn, to: 'AgentPerformance' },
+    { key: 'profile', label: 'Agent profile', icon: BadgeCheck, to: 'AgentAccountProfile' },
+    { key: 'alerts', label: 'Alerts', icon: Bell, to: 'Notifications' },
+  ],
+};
+
+/** The role's account menu, or null for guests / roles without one. */
+export function buildAccountSection(
+  role: UserRole | undefined,
+  roleLabel: string | undefined,
+  open: (to: AccountLink['to'], params?: object) => void,
+): ProfileSection | null {
+  const links = role ? ACCOUNT_LINKS[role] : undefined;
+  if (!links) {
+    return null;
+  }
+  return {
+    key: 'account-area',
+    title: `${roleLabel ?? role} account`,
+    items: links.map(l => ({
+      key: l.key,
+      label: l.label,
+      icon: l.icon,
+      onPress: () => open(l.to, l.params),
+    })),
+  };
+}
+
+/** Website sidebar "SETTINGS": Profile and Security (signed-in users). */
+export function buildSettingsSection(actions: {
+  openProfile: () => void;
+  openSecurity: () => void;
+}): ProfileSection {
+  return {
+    key: 'account-settings',
+    title: 'Account settings',
+    items: [
+      {
+        key: 'profile',
+        label: 'Profile',
+        icon: UserRound,
+        onPress: actions.openProfile,
+      },
+      {
+        key: 'security',
+        label: 'Security',
+        icon: LockKeyhole,
+        onPress: actions.openSecurity,
+      },
+    ],
+  };
+}
 
 export type ProfileCounts = {
   savedProperties: number;

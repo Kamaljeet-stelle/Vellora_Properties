@@ -1,16 +1,27 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AppButton, AppText, AuthLayout, TextField } from '../../components';
+import {
+  AppButton,
+  AppText,
+  AuthLayout,
+  SegmentedControl,
+  TextField,
+  showApiError,
+} from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { getApiErrorMessage } from '../../services/apiError';
-import { signUpService } from '../../services/auth.services';
+import {
+  signUpService,
+  type AccountRole,
+} from '../../services/auth.services';
 import { useAppDispatch } from '../../store/hooks';
 import { signIn } from '../../store/slices/authSlice';
 import { useAppTheme } from '../../theme';
 import { hasErrors, type FieldErrors } from '../../utils';
 import { PasswordRules } from './components';
 import {
+  DEFAULT_ROLE,
   EMPTY_SIGN_UP,
+  ROLE_OPTIONS,
   getPasswordRuleStates,
   validateSignUp,
   type SignUpField,
@@ -24,8 +35,8 @@ export function SignUpScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const { colors } = useAppTheme();
   const [values, setValues] = useState<SignUpValues>(EMPTY_SIGN_UP);
+  const [role, setRole] = useState<AccountRole>(DEFAULT_ROLE);
   const [errors, setErrors] = useState<FieldErrors<SignUpField>>({});
-  const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const rules = useMemo(
     () => getPasswordRuleStates(values.password),
@@ -35,7 +46,6 @@ export function SignUpScreen({ navigation }: Props) {
   const setField = (field: SignUpField) => (text: string) => {
     setValues(prev => ({ ...prev, [field]: text }));
     setErrors(prev => ({ ...prev, [field]: undefined }));
-    setFormError(null);
   };
 
   const onSubmit = async () => {
@@ -50,15 +60,15 @@ export function SignUpScreen({ navigation }: Props) {
         values.name,
         values.email,
         values.password,
+        role,
       );
       dispatch(signIn(result));
       navigation.navigate('MainTabs');
     } catch (e) {
-      setFormError(
-        getApiErrorMessage(
-          e,
-          'Unable to create your account. Please try again.',
-        ),
+      showApiError(
+        e,
+        'Unable to create your account. Please try again.',
+        'Sign up failed',
       );
     } finally {
       setLoading(false);
@@ -70,16 +80,6 @@ export function SignUpScreen({ navigation }: Props) {
       title="Sign Up"
       footer={
         <View style={styles.footer}>
-          {formError ? (
-            <AppText
-              variant="caption"
-              color={colors.danger}
-              center
-              style={styles.formError}
-            >
-              {formError}
-            </AppText>
-          ) : null}
           <AppButton title="Sign Up" loading={loading} onPress={onSubmit} />
         </View>
       }
@@ -102,6 +102,16 @@ export function SignUpScreen({ navigation }: Props) {
         autoComplete="email"
         textContentType="emailAddress"
       />
+      <View style={styles.roleGroup}>
+        <AppText variant="label" style={styles.roleLabel}>
+          I want to register as
+        </AppText>
+        <SegmentedControl
+          options={ROLE_OPTIONS}
+          value={role}
+          onChange={setRole}
+        />
+      </View>
       <TextField
         placeholder="Password"
         value={values.password}

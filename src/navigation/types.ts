@@ -4,7 +4,7 @@ import type {
   NavigatorScreenParams,
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { PropertyFilters } from '../types';
+import type { ListingArea, PropertyFilters } from '../types';
 
 export type TabParamList = {
   Home: undefined;
@@ -38,11 +38,32 @@ export type RootStackParamList = {
   SellSuccess: { reference: string };
   MyListings: undefined;
   Notifications: undefined;
-  EditProfile: undefined;
+  /** focus 'delete' scrolls to the Delete account form. */
+  EditProfile: { focus?: 'delete' } | undefined;
+  /** Password, two-factor authentication, passkeys (website /settings/security). */
+  Security: undefined;
   NotificationSettings: undefined;
   ContactedProperties: undefined;
   HelpFaq: undefined;
   Legal: { kind: 'terms' | 'privacy' };
+  // Buyer account area (welvorra.com /buyer/*)
+  BuyerDashboard: undefined;
+  BuyerEnquiries: undefined;
+  SavedSearchAlerts: undefined;
+  AccountPreferences: undefined;
+  // Owner account area (welvorra.com /owner/*)
+  OwnerDashboard: undefined;
+  // Listings, form and leads are shared with agents: area 'agent' = /agent/*.
+  OwnerListings: { status?: string; area?: ListingArea } | undefined;
+  PropertyForm: { listingId?: string; area?: ListingArea } | undefined;
+  OwnerEnquiries: { area?: ListingArea } | undefined;
+  AgentRequests: undefined;
+  // Agent account area (welvorra.com /agent/*)
+  AgentDashboard: undefined;
+  AgentProjects: undefined;
+  ProjectForm: { projectId?: string } | undefined;
+  AgentPerformance: undefined;
+  AgentAccountProfile: undefined;
   PropertyUnavailable: undefined;
   NotFound: undefined;
 };

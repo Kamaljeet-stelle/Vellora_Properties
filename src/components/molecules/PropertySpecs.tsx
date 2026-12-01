@@ -9,30 +9,35 @@ import { AppText } from '../atoms';
 export function PropertySpecs({
   property,
   wrap = false,
+  size = 'md',
 }: {
   property: Property;
   wrap?: boolean;
+  /** sm = narrow cards (compact list row). */
+  size?: 'sm' | 'md';
 }) {
   const { colors } = useAppTheme();
-  const icon = { size: 17, color: colors.primary, strokeWidth: 1.5 };
+  const sm = size === 'sm';
+  const icon = { size: sm ? 15 : 17, color: colors.primary, strokeWidth: 1.5 };
+  const variant = sm ? 'caption' : 'label';
   return (
-    <View style={[styles.row, wrap && styles.wrap]}>
+    <View style={[styles.row, sm && styles.rowSm, wrap && styles.wrap]}>
       {property.bedrooms != null ? (
         <View style={styles.item}>
           <BedDouble {...icon} />
-          <AppText variant="label">{property.bedrooms} Beds</AppText>
+          <AppText variant={variant}>{property.bedrooms} Beds</AppText>
         </View>
       ) : null}
       {property.bathrooms != null ? (
         <View style={styles.item}>
           <Bath {...icon} />
-          <AppText variant="label">{property.bathrooms} Baths</AppText>
+          <AppText variant={variant}>{property.bathrooms} Baths</AppText>
         </View>
       ) : null}
       {property.areaSqft != null ? (
         <View style={styles.item}>
           <Scaling {...icon} />
-          <AppText variant="label">
+          <AppText variant={variant}>
             {formatNumber(property.areaSqft)} sq ft
           </AppText>
         </View>
@@ -99,6 +104,7 @@ export function rentSuffix(property: Property): string | undefined {
 const styles = StyleSheet.create({
   price: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', columnGap: 14, rowGap: 6 },
+  rowSm: { columnGap: 10, rowGap: 4 },
   wrap: { flexWrap: 'wrap' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   flex: { flexShrink: 1 },

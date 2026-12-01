@@ -1,7 +1,7 @@
 import { Ellipsis } from 'lucide-react-native';
 import { memo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { AppText, Badge, Price } from '../../../components';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText, Badge, Price, PropertyImage } from '../../../components';
 import type { MyListing } from '../../../types';
 import { radius, spacing, useAppTheme } from '../../../theme';
 import { timeAgo } from '../../../utils';
@@ -25,7 +25,7 @@ export const ListingRow = memo(function ListingRowBase({
       ]}
     >
       {listing.image ? (
-        <Image source={{ uri: listing.image }} style={styles.image} />
+        <PropertyImage uri={listing.image} style={styles.image} />
       ) : (
         <View style={[styles.image, { backgroundColor: colors.primarySoft }]} />
       )}

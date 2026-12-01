@@ -1,8 +1,7 @@
 import { useCallback } from 'react';
 import { Linking } from 'react-native';
-import { appAlert } from '../../../components';
+import { appAlert, showApiError } from '../../../components';
 import { SUPPORT_EMAIL } from '../../../constants/appConstants';
-import { getApiErrorMessage } from '../../../services/apiError';
 import { signOutService } from '../../../services/auth.services';
 import { useAppDispatch } from '../../../store/hooks';
 import { signOut } from '../../../store/slices/authSlice';
@@ -16,7 +15,7 @@ export function useProfileActions() {
       await signOutService();
       dispatch(signOut());
     } catch (e) {
-      appAlert('Sign out failed', getApiErrorMessage(e, 'Please try again.'));
+      showApiError(e, 'Please try again.', 'Sign out failed');
     }
   }, [dispatch]);
 
@@ -25,26 +24,6 @@ export function useProfileActions() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', onPress: doSignOut },
     ]);
-  }, [doSignOut]);
-
-  const confirmDelete = useCallback(() => {
-    appAlert(
-      'Delete account?',
-      'Your profile, saved properties and listings will be permanently removed.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () =>
-            appAlert(
-              'Request received',
-              'We will delete your account and email you a confirmation.',
-              [{ text: 'OK', onPress: doSignOut }],
-            ),
-        },
-      ],
-    );
   }, [doSignOut]);
 
   const openLocationSettings = useCallback(() => {
@@ -66,7 +45,6 @@ export function useProfileActions() {
 
   return {
     confirmSignOut,
-    confirmDelete,
     openLocationSettings,
     contactSupport,
   };
