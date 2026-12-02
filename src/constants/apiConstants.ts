@@ -22,6 +22,17 @@ export const USE_MOCK_AUTH = false;
 
 const M = '/api/mobile';
 
+/**
+ * Social sign-in switches. Facebook also needs the app id + client token in
+ * ios (FACEBOOK_APP_ID / FACEBOOK_CLIENT_TOKEN build settings) and android
+ * (gradle.properties); until then the button explains it isn't set up.
+ */
+export const SOCIAL_AUTH = {
+  facebookEnabled: true,
+  appleEnabled: true,
+  whatsappEnabled: true,
+} as const;
+
 export const API_ENDPOINTS = {
   // Auth (website session routes). GET /login issues the XSRF-TOKEN cookie.
   login: '/login',
@@ -32,8 +43,12 @@ export const API_ENDPOINTS = {
   twoFactorChallenge: '/two-factor-challenge',
   resendVerification: '/email/verification-notification',
 
-  // Not in the mobile API docs: placeholders until the backend exposes them.
-  magicLink: '/magic-link',
+  // Not on the backend yet (404 today). The app is built against these paths;
+  // see docs/SOCIAL_LOGIN.md for the request/response each one should use.
+  socialLogin: `${M}/auth/social`,
+  whatsappSendCode: `${M}/auth/whatsapp/send-code`,
+  whatsappVerify: `${M}/auth/whatsapp/verify`,
+  magicLink: `${M}/auth/magic-link`,
   myListings: `${M}/me/listings`,
 
   // Home & properties

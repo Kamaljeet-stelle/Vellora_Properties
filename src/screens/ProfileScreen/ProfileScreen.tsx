@@ -1,5 +1,5 @@
 import { Bell } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { AppText, MenuGroup, ScreenLayout } from '../../components';
 import { useRequireAuth } from '../../hooks';
@@ -26,8 +26,11 @@ export function ProfileScreen({ navigation }: Props) {
   const listingsCount = useAppSelector(state => state.listings.items.length);
   const location = useAppSelector(state => state.app.locationPermission);
   const unread = useUnreadNotifications(isSignedIn);
-  const { confirmSignOut, openLocationSettings, contactSupport } =
-    useProfileActions();
+  const { confirmSignOut, openLocationSettings } = useProfileActions();
+  const contactSupport = useCallback(
+    () => navigation.navigate('ContactSupport'),
+    [navigation],
+  );
   // Website: deleting needs the password, on the Profile settings page.
   const openDeleteAccount = () =>
     navigation.navigate('EditProfile', { focus: 'delete' });

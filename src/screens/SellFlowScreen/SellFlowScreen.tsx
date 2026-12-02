@@ -1,7 +1,7 @@
 import { Ellipsis } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView } from 'react-native';
-import { AppButton, ScreenLayout, appAlert } from '../../components';
+import { AppButton, ScreenLayout, appAlert, showToast } from '../../components';
 import { SELL_STEPS } from '../../constants/appConstants';
 import { useAsyncData } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
@@ -37,8 +37,17 @@ type Props = RootStackScreenProps<'SellFlow'>;
 
 export function SellFlowScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
-  const { draft, patch, step, canContinue, next, back, editStep } =
-    useSellDraft();
+  const {
+    draft,
+    patch,
+    step,
+    canContinue,
+    errors,
+    revealErrors,
+    next,
+    back,
+    editStep,
+  } = useSellDraft();
   const { submit, submitting } = useSubmitListing();
   const { data: locations } = useAsyncData(fetchSellLocationsService);
   const [picker, setPicker] = useState<PickerKind | null>(null);
@@ -99,6 +108,14 @@ export function SellFlowScreen({ navigation }: Props) {
   }, [confirmDiscard]);
 
   const handleContinue = async () => {
+    if (!canContinue) {
+      const first = revealErrors();
+      showToast(first ?? 'Please complete this step.', {
+        type: 'error',
+        title: 'Missing details',
+      });
+      return;
+    }
     if (step < REVIEW_STEP) {
       next();
       return;
@@ -125,12 +142,18 @@ export function SellFlowScreen({ navigation }: Props) {
           <StepLocation
             draft={draft}
             onChange={patch}
+            errors={errors}
             onPickCommunity={() => setPicker('community')}
           />
         );
       case 3:
         return (
-          <StepDetails draft={draft} onChange={patch} onPick={setPicker} />
+          <StepDetails
+            draft={draft}
+            onChange={patch}
+            errors={errors}
+            onPick={setPicker}
+          />
         );
       case 4:
         return (
@@ -143,7 +166,7 @@ export function SellFlowScreen({ navigation }: Props) {
       case 5:
         return <StepAmenities draft={draft} onChange={patch} />;
       case 6:
-        return <StepContact draft={draft} onChange={patch} />;
+        return <StepContact draft={draft} onChange={patch} errors={errors} />;
       default:
         return <StepReview draft={draft} onEdit={editStep} />;
     }
@@ -167,7 +190,6 @@ export function SellFlowScreen({ navigation }: Props) {
       footer={
         <AppButton
           title={step === REVIEW_STEP ? 'Submit listing' : 'Continue'}
-          disabled={!canContinue}
           loading={submitting}
           onPress={handleContinue}
         />

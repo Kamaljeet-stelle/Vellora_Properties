@@ -1,6 +1,9 @@
 import { Apple, Link, Mail, MessageCircle } from 'lucide-react-native';
 import { View } from 'react-native';
-import { AppText, AuthLayout, appAlert } from '../../components';
+import { AppText, AuthLayout } from '../../components';
+import { SOCIAL_AUTH } from '../../constants/apiConstants';
+import { useSocialSignIn } from '../../hooks';
+import { isAppleSignInAvailable } from '../../services/socialProviders';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppTheme } from '../../theme';
 import {
@@ -13,15 +16,11 @@ import { styles } from './styles';
 
 type Props = RootStackScreenProps<'Welcome'>;
 
-const comingSoon = (provider: string) => () =>
-  appAlert(
-    'Coming soon',
-    `Sign in with ${provider} will be available shortly.`,
-  );
-
 export function WelcomeScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const iconProps = { size: 20, strokeWidth: 1.8 };
+  const { signInWith, busy } = useSocialSignIn();
+  const showApple = isAppleSignInAvailable();
 
   return (
     <AuthLayout
@@ -48,18 +47,27 @@ export function WelcomeScreen({ navigation }: Props) {
             </AppText>
           </View>
         }
-        onPress={comingSoon('Facebook')}
+        onPress={() => signInWith('facebook')}
+        loading={busy === 'facebook'}
+        disabled={busy != null}
       />
-      <AuthOptionButton
-        label="Continue with Apple"
-        icon={<Apple {...iconProps} color={colors.textPrimary} />}
-        onPress={comingSoon('Apple')}
-      />
-      <AuthOptionButton
-        label="Continue with Whatsapp"
-        icon={<MessageCircle {...iconProps} color={colors.success} />}
-        onPress={comingSoon('WhatsApp')}
-      />
+      {showApple ? (
+        <AuthOptionButton
+          label="Continue with Apple"
+          icon={<Apple {...iconProps} color={colors.textPrimary} />}
+          onPress={() => signInWith('apple')}
+          loading={busy === 'apple'}
+          disabled={busy != null}
+        />
+      ) : null}
+      {SOCIAL_AUTH.whatsappEnabled ? (
+        <AuthOptionButton
+          label="Continue with Whatsapp"
+          icon={<MessageCircle {...iconProps} color={colors.success} />}
+          onPress={() => navigation.navigate('WhatsAppLogin')}
+          disabled={busy != null}
+        />
+      ) : null}
       <OrDivider />
       <AuthOptionButton
         label="Continue with a one time link"

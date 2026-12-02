@@ -1,7 +1,13 @@
 import { Mail, Phone } from 'lucide-react-native';
 import { memo } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import { AppText, StatusPill, showToast, PropertyImage } from '../../../components';
+import { Pressable, View } from 'react-native';
+import {
+  AppText,
+  PropertyImage,
+  StatusPill,
+  openEmail,
+  openPhone,
+} from '../../../components';
 import { useAppTheme } from '../../../theme';
 import type { AccountEnquiry } from '../../../types';
 import { styles } from './EnquiryCard.styles';
@@ -10,12 +16,6 @@ type EnquiryCardProps = {
   enquiry: AccountEnquiry;
   onOpenProperty: (slug: string) => void;
 };
-
-function openUrl(url: string) {
-  Linking.openURL(url).catch(() =>
-    showToast('No app available to open this link.', { type: 'error' }),
-  );
-}
 
 export function enquiryMeta(enquiry: AccountEnquiry) {
   return [enquiry.subject?.meta, enquiry.source, enquiry.sentAgo]
@@ -77,7 +77,7 @@ export const EnquiryCard = memo(function EnquiryCardBase({
         {agent?.phone ? (
           <Pressable
             accessibilityRole="link"
-            onPress={() => openUrl(`tel:${agent.phone}`)}
+            onPress={() => openPhone(agent.phone)}
             style={styles.link}
           >
             <Phone size={14} color={colors.primary} />
@@ -89,7 +89,7 @@ export const EnquiryCard = memo(function EnquiryCardBase({
         {agent?.email ? (
           <Pressable
             accessibilityRole="link"
-            onPress={() => openUrl(`mailto:${agent.email}`)}
+            onPress={() => openEmail(agent.email)}
             style={styles.link}
           >
             <Mail size={14} color={colors.primary} />

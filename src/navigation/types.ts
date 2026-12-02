@@ -22,7 +22,9 @@ export type RootStackParamList = {
   Welcome: undefined;
   SignIn: undefined;
   SignUp: undefined;
+  ForgotPassword: { email?: string } | undefined;
   MagicLink: undefined;
+  WhatsAppLogin: undefined;
   // App
   MainTabs: NavigatorScreenParams<TabParamList> | undefined;
   Listings: { filters?: PropertyFilters; title?: string } | undefined;
@@ -45,6 +47,7 @@ export type RootStackParamList = {
   NotificationSettings: undefined;
   ContactedProperties: undefined;
   HelpFaq: undefined;
+  ContactSupport: undefined;
   Legal: { kind: 'terms' | 'privacy' };
   // Buyer account area (welvorra.com /buyer/*)
   BuyerDashboard: undefined;

@@ -1,4 +1,5 @@
-import { PHONE_PREFIX, PROPERTY_TYPE_LABELS } from '../constants/appConstants';
+import { PROPERTY_TYPE_LABELS } from '../constants/appConstants';
+import { joinPhone } from '../utils/phone';
 import { USE_MOCK_API } from '../constants/apiConstants';
 import type { Location, MyListing, SellDraft } from '../types';
 import {
@@ -76,7 +77,7 @@ export async function submitListingService(
   await requestValuationService({
     name: draft.contactName ?? '',
     email: draft.email ?? '',
-    phone: draft.mobile ? `${PHONE_PREFIX}${draft.mobile}` : '',
+    phone: joinPhone(draft.mobileCountry, draft.mobile ?? '') ?? '',
     goal: 'sell',
     locationId: location.value,
     propertyTypeId: type.value,

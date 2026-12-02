@@ -10,6 +10,7 @@ type StepLocationProps = StepProps & { onPickCommunity: () => void };
 export function StepLocation({
   draft,
   onChange,
+  errors = {},
   onPickCommunity,
 }: StepLocationProps) {
   return (
@@ -22,12 +23,15 @@ export function StepLocation({
         icon={MapPin}
         value={draft.community}
         placeholder="Select a community"
+        errorText={errors.community}
         onPress={onPickCommunity}
       />
       <TextField
         label="Building or project"
         placeholder="e.g. Marina Gate"
         value={draft.building ?? ''}
+        errorText={errors.building}
+        maxLength={120}
         onChangeText={building => onChange({ building })}
         returnKeyType="done"
       />

@@ -1,7 +1,12 @@
 import { Phone, Trash2 } from 'lucide-react-native';
 import { memo } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import { AppButton, AppText, StatusPill } from '../../../components';
+import { Pressable, View } from 'react-native';
+import {
+  AppButton,
+  AppText,
+  StatusPill,
+  openPhone,
+} from '../../../components';
 import { useAppTheme } from '../../../theme';
 import type { AgentRequest } from '../../../types';
 import { styles } from './AgentRequestCard.styles';
@@ -47,7 +52,7 @@ export const AgentRequestCard = memo(function AgentRequestCardBase({
           {r.agentPhone ? (
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`tel:${r.agentPhone}`)}
+              onPress={() => openPhone(r.agentPhone)}
               style={styles.link}
             >
               <Phone size={14} color={colors.primary} />

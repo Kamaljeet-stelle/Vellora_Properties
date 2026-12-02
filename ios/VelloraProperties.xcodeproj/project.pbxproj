@@ -291,7 +291,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = VelloraProperties/VelloraProperties.entitlements;
 				CURRENT_PROJECT_VERSION = 2026113001;
+				DEVELOPMENT_TEAM = TDL3VXE54E;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = VelloraProperties/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -305,9 +308,9 @@
 					"-ObjC",
 					"-lc++",
 				);
+				FACEBOOK_APP_ID = 29379979081669789;
+				FACEBOOK_CLIENT_TOKEN = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.velloraproperties;
-				DEVELOPMENT_TEAM = TDL3VXE54E;
-				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = VelloraProperties;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -323,7 +326,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = VelloraProperties/VelloraProperties.entitlements;
 				CURRENT_PROJECT_VERSION = 2026113001;
+				DEVELOPMENT_TEAM = TDL3VXE54E;
 				INFOPLIST_FILE = VelloraProperties/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -336,9 +342,9 @@
 					"-ObjC",
 					"-lc++",
 				);
+				FACEBOOK_APP_ID = 29379979081669789;
+				FACEBOOK_CLIENT_TOKEN = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.velloraproperties;
-				DEVELOPMENT_TEAM = TDL3VXE54E;
-				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = VelloraProperties;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

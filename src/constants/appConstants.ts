@@ -3,8 +3,6 @@ import type { PropertyType } from '../types';
 export const APP_NAME = 'Welvorra Properties';
 export const PERSIST_KEY = 'vellora-root-v2';
 export const DEFAULT_CURRENCY = 'AED';
-export const PHONE_PREFIX = '+971';
-export const SUPPORT_EMAIL = 'support@welvorra.example.com';
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   apartment: 'Apartment',

@@ -85,6 +85,11 @@ android {
         versionCode 1
         versionName "1.0"
         manifestPlaceholders["mapsApiKey"] = project.findProperty("MAPS_API_KEY") ?: ""
+        // Facebook Login: set FACEBOOK_APP_ID / FACEBOOK_CLIENT_TOKEN in gradle.properties.
+        def fbAppId = project.findProperty("FACEBOOK_APP_ID") ?: "0"
+        resValue "string", "facebook_app_id", fbAppId
+        resValue "string", "fb_login_protocol_scheme", "fb${fbAppId}"
+        resValue "string", "facebook_client_token", project.findProperty("FACEBOOK_CLIENT_TOKEN") ?: ""
     }
     signingConfigs {
         debug {

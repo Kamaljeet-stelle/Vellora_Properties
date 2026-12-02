@@ -3,10 +3,10 @@ import {
   AgentRow,
   AppButton,
   AppText,
+  PhoneField,
   SheetScreen,
   TextField,
 } from '../../components';
-import { PHONE_PREFIX } from '../../constants/appConstants';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppTheme } from '../../theme';
 import { formatNumber } from '../../utils';
@@ -90,14 +90,12 @@ export function ContactAgentScreen({ navigation, route }: Props) {
           autoCorrect={false}
           textContentType="emailAddress"
         />
-        <TextField
-          prefix={PHONE_PREFIX}
+        <PhoneField
+          countryIso={values.country}
+          onChangeCountry={iso => setField('country', iso)}
           value={values.phone}
-          onChangeText={text => setField('phone', text)}
           errorText={errors.phone}
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
-          accessibilityLabel="Phone number"
+          onChangeText={text => setField('phone', text)}
         />
         <TextField
           placeholder="Message"

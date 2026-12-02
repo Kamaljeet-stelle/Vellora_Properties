@@ -9,8 +9,10 @@ export const styles = StyleSheet.create({
   item: { paddingHorizontal: spacing.md },
   separator: { height: spacing.sm },
   status: {
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.xl,
     alignItems: 'center',
     gap: spacing.sm,
   },
+  retry: { alignSelf: 'center' },
 });

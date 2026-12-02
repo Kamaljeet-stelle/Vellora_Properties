@@ -220,6 +220,7 @@ export function HomeScreen({ navigation }: Props) {
           variant="outline"
           fullWidth={false}
           onPress={refresh}
+          style={styles.retry}
         />
       </View>
     ) : (

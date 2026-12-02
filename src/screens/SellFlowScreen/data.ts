@@ -1,4 +1,4 @@
-import { stripPhonePrefix } from '../../utils/phone';
+import { isValidLocalPhone, splitPhone } from '../../utils/phone';
 import {
   COMMERCIAL_TYPES,
   DEFAULT_CURRENCY,
@@ -13,7 +13,7 @@ import type {
   PropertyCategory,
   SellDraft,
 } from '../../types';
-import { formatNumber, isValidEmail, isValidPhone } from '../../utils';
+import { formatNumber, isValidEmail } from '../../utils';
 
 export const TOTAL_STEPS = SELL_STEPS.length;
 export const REVIEW_STEP = TOTAL_STEPS;
@@ -64,6 +64,7 @@ export const PICKER_TITLES: Record<PickerKind, string> = {
 };
 
 export function createInitialDraft(user: AuthUser | null): SellDraft {
+  const phone = splitPhone(user?.phone);
   return {
     category: 'residential',
     completion: 'ready',
@@ -72,7 +73,8 @@ export function createInitialDraft(user: AuthUser | null): SellDraft {
     amenities: [],
     role: 'owner',
     contactName: user?.name ?? '',
-    mobile: stripPhonePrefix(user?.phone),
+    mobileCountry: phone.country.iso,
+    mobile: phone.local,
     email: user?.email ?? '',
     authorised: false,
   };
@@ -162,39 +164,115 @@ export function pickerPatch(
     : { bathrooms: Number(value) };
 }
 
-export function isStepValid(step: number, draft: SellDraft): boolean {
+export type SellField =
+  | 'propertyType'
+  | 'community'
+  | 'building'
+  | 'title'
+  | 'price'
+  | 'area'
+  | 'bedrooms'
+  | 'bathrooms'
+  | 'description'
+  | 'photos'
+  | 'contactName'
+  | 'mobile'
+  | 'email'
+  | 'authorised';
+export type SellErrors = Partial<Record<SellField, string>>;
+
+const TITLE_MIN = 10;
+const TITLE_MAX = 120;
+const DESCRIPTION_MAX = 5000;
+const NAME_MIN = 2;
+
+/** Field messages for one step (empty = the step is complete). */
+export function stepErrors(step: number, draft: SellDraft): SellErrors {
+  const e: SellErrors = {};
   switch (step) {
     case 1:
-      return (
-        !!draft.propertyType &&
-        typesForCategory(draft.category).includes(draft.propertyType)
-      );
+      if (
+        !draft.propertyType ||
+        !typesForCategory(draft.category).includes(draft.propertyType)
+      ) {
+        e.propertyType = 'Select a property type';
+      }
+      break;
     case 2:
-      return !!draft.community && !!draft.building?.trim();
-    case 3:
-      return (
-        !!draft.title?.trim() &&
-        toNumber(draft.price) > 0 &&
-        toNumber(draft.area) > 0 &&
-        (!needsRooms(draft) ||
-          (draft.bedrooms != null && draft.bathrooms != null))
-      );
+      if (!draft.community) {
+        e.community = 'Select a community';
+      }
+      if (!draft.building?.trim()) {
+        e.building = 'Enter the building or project name';
+      }
+      break;
+    case 3: {
+      const title = draft.title?.trim() ?? '';
+      if (!title) {
+        e.title = 'Enter a listing title';
+      } else if (title.length < TITLE_MIN) {
+        e.title = `Title must be at least ${TITLE_MIN} characters`;
+      } else if (title.length > TITLE_MAX) {
+        e.title = `Title must be ${TITLE_MAX} characters or fewer`;
+      }
+      if (toNumber(draft.price) <= 0) {
+        e.price = 'Enter the sale price';
+      }
+      if (toNumber(draft.area) <= 0) {
+        e.area = 'Enter the built-up area';
+      }
+      if (needsRooms(draft)) {
+        if (draft.bedrooms == null) {
+          e.bedrooms = 'Select bedrooms';
+        }
+        if (draft.bathrooms == null) {
+          e.bathrooms = 'Select bathrooms';
+        }
+      }
+      if ((draft.description?.length ?? 0) > DESCRIPTION_MAX) {
+        e.description = `Description must be ${DESCRIPTION_MAX} characters or fewer`;
+      }
+      break;
+    }
     case 4:
-      return draft.photos.length > 0;
-    case 5:
-      return true;
-    case 6:
-      return (
-        !!draft.contactName?.trim() &&
-        isValidPhone(draft.mobile ?? '') &&
-        isValidEmail(draft.email ?? '') &&
-        draft.authorised
-      );
-    case REVIEW_STEP:
-      return [1, 2, 3, 4, 5, 6].every(s => isStepValid(s, draft));
-    default:
-      return false;
+      if (draft.photos.length === 0) {
+        e.photos = 'Add at least one photo';
+      }
+      break;
+    case 6: {
+      const name = draft.contactName?.trim() ?? '';
+      if (!name) {
+        e.contactName = 'Enter your name';
+      } else if (name.length < NAME_MIN) {
+        e.contactName = 'Enter your full name';
+      }
+      if (!draft.mobile) {
+        e.mobile = 'Enter your mobile number';
+      } else if (!isValidLocalPhone(draft.mobile, draft.mobileCountry)) {
+        e.mobile = 'Enter a valid mobile number';
+      }
+      if (!draft.email?.trim()) {
+        e.email = 'Enter your email address';
+      } else if (!isValidEmail(draft.email)) {
+        e.email = 'Enter a valid email address';
+      }
+      if (!draft.authorised) {
+        e.authorised = 'Please confirm you are authorised to sell';
+      }
+      break;
+    }
   }
+  return e;
+}
+
+export function isStepValid(step: number, draft: SellDraft): boolean {
+  if (step === REVIEW_STEP) {
+    return [1, 2, 3, 4, 5, 6].every(s => isStepValid(s, draft));
+  }
+  if (step < 1 || step > REVIEW_STEP) {
+    return false;
+  }
+  return Object.keys(stepErrors(step, draft)).length === 0;
 }
 
 export function locationLabel(draft: SellDraft): string {
@@ -280,4 +358,3 @@ export function toggleItem(list: string[], item: string): string[] {
   return list.includes(item) ? list.filter(x => x !== item) : [...list, item];
 }
 
-export { stripPhonePrefix };

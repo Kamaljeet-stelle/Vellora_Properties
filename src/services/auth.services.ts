@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { API_ENDPOINTS, USE_MOCK_AUTH } from '../constants/apiConstants';
 import type { AuthUser } from '../types';
 import { fetchMeService } from './account.services';
@@ -14,6 +15,10 @@ import {
 } from './settings.services';
 import { mapApiUser, type ApiUser } from './mappers/userMapper';
 import { mockDelay } from './mock';
+import {
+  signOutOfSocialProviders,
+  type SocialCredential,
+} from './socialProviders';
 
 /** Stored as the signed-in marker; the real session is the cookie. */
 const SESSION_MARKER = 'session';
@@ -181,26 +186,120 @@ export async function signUpService(
   return startSession();
 }
 
-/** Not in the API docs: there is no magic-link route yet. */
-export async function sendMagicLinkService(email: string): Promise<string> {
-  if (!USE_MOCK_AUTH) {
+/**
+ * The social / WhatsApp / one-time-link routes don't exist on the backend yet
+ * (404). Turn that into a clear message instead of "Not Found".
+ */
+function notAvailableYet(e: unknown, feature: string): never {
+  if ((e as ApiError)?.status === 404) {
     throw new Error(
-      'One-time login links are not available yet. Please sign in with your password.',
+      `${feature} isn't available yet. Please continue with email for now.`,
     );
   }
-  await mockDelay(null, 600);
-  return `We sent a one-time login link to ${email.trim()}.`;
+  throw e;
 }
 
+type SessionResponse = { user?: ApiUser; data?: ApiUser };
+
+/**
+ * POST to a sign-in route that, like POST /login, starts the cookie session.
+ * Uses the user from the response when there is one, otherwise GET /me.
+ */
+async function startSessionWith(
+  url: string,
+  body: object,
+  feature: string,
+): Promise<AuthResult> {
+  await clearSessionCookies();
+  let result;
+  try {
+    result = await authPostAllowRedirect<SessionResponse>(url, body);
+  } catch (e) {
+    notAvailableYet(e, feature);
+  }
+  const { data, redirected, error } = result;
+  if (redirected) {
+    return confirmSessionOrThrow(error);
+  }
+  const user = data?.user ?? data?.data;
+  if (user?.id != null) {
+    await setAccessToken(SESSION_MARKER);
+    return { token: SESSION_MARKER, user: mapApiUser(user) };
+  }
+  return startSession();
+}
+
+/** Apple / Facebook: send the provider's token, the server signs the user in. */
+export async function socialSignInService(
+  credential: SocialCredential,
+  role: AccountRole = 'buyer',
+): Promise<AuthResult> {
+  const label = credential.provider === 'apple' ? 'Apple' : 'Facebook';
+  return startSessionWith(
+    API_ENDPOINTS.socialLogin,
+    { ...credential, role, device_name: Platform.OS },
+    `Sign in with ${label}`,
+  );
+}
+
+/** Step 1 of WhatsApp sign-in: the server sends a code to this number. */
+export async function sendWhatsAppCodeService(phone: string): Promise<string> {
+  try {
+    const data = await authPost<{ message?: string }>(
+      API_ENDPOINTS.whatsappSendCode,
+      { phone },
+    );
+    return data?.message ?? `We sent a code to ${phone} on WhatsApp.`;
+  } catch (e) {
+    notAvailableYet(e, 'Sign in with WhatsApp');
+  }
+}
+
+/** Step 2 of WhatsApp sign-in: the code starts the session. */
+export function verifyWhatsAppCodeService(
+  phone: string,
+  code: string,
+): Promise<AuthResult> {
+  return startSessionWith(
+    API_ENDPOINTS.whatsappVerify,
+    { phone, code: code.trim(), device_name: Platform.OS },
+    'Sign in with WhatsApp',
+  );
+}
+
+/** Emails a one-time sign-in link. */
+export async function sendMagicLinkService(email: string): Promise<string> {
+  if (USE_MOCK_AUTH) {
+    await mockDelay(null, 600);
+    return `We sent a one-time login link to ${email.trim()}.`;
+  }
+  try {
+    const data = await authPost<{ message?: string }>(API_ENDPOINTS.magicLink, {
+      email: email.trim(),
+    });
+    return data?.message ?? `We sent a one-time login link to ${email.trim()}.`;
+  } catch (e) {
+    notAvailableYet(e, 'One-time login links');
+  }
+}
+
+/**
+ * Emails a password reset link (POST /forgot-password, a guest-only route).
+ * A leftover session would make it redirect, so it is cleared first, like
+ * login. Laravel answers 200 { message } for JSON, or a redirect that iOS
+ * blocks ("no response") which still means the email was sent.
+ */
 export async function forgotPasswordService(email: string): Promise<string> {
   const fallback =
-    'If an account exists for that email, a reset link has been sent.';
+    'If an account exists for that email, we have sent a password reset link.';
   if (USE_MOCK_AUTH) {
     return fallback;
   }
-  const data = await authPost<{ message?: string }>(
+  await clearSessionCookies();
+  const { data } = await authPostAllowRedirect<{ message?: string }>(
     API_ENDPOINTS.forgotPassword,
     { email: email.trim() },
+    API_ENDPOINTS.forgotPassword,
   );
   return data?.message ?? fallback;
 }
@@ -261,5 +360,6 @@ export async function signOutService() {
     }
     await clearSessionCookies();
   }
+  signOutOfSocialProviders();
   await setAccessToken(null);
 }

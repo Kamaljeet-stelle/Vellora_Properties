@@ -6,10 +6,12 @@ export const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xxl },
   separator: { height: spacing.md },
   status: {
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.xxl,
     alignItems: 'center',
     gap: spacing.sm,
   },
   alsoLike: { marginBottom: spacing.sm },
   footerLoader: { paddingVertical: spacing.lg },
+  retry: { alignSelf: 'center' },
 });

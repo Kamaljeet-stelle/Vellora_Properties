@@ -6,12 +6,10 @@ import {
   AppText,
   AuthLayout,
   TextField,
-  appAlert,
   showApiError,
 } from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
 import {
-  forgotPasswordService,
   signInService,
   twoFactorChallengeService,
 } from '../../services/auth.services';
@@ -21,7 +19,6 @@ import { useAppTheme } from '../../theme';
 import { AuthFooterLink, HighlightTitle, OrDivider } from '../../components';
 import {
   hasErrors,
-  validateEmail,
   validateSignIn,
   type FieldErrors,
   type SignInField,
@@ -37,7 +34,6 @@ export function SignInScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors<SignInField>>({});
   const [loading, setLoading] = useState(false);
-  const [resetting, setResetting] = useState(false);
   // Shown when POST /login answers { two_factor: true }.
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState('');
@@ -90,21 +86,8 @@ export function SignInScreen({ navigation }: Props) {
     }
   };
 
-  const onForgotPassword = async () => {
-    const emailError = validateEmail(email);
-    if (emailError) {
-      setErrors(prev => ({ ...prev, email: emailError }));
-      return;
-    }
-    setResetting(true);
-    try {
-      appAlert('Check your inbox', await forgotPasswordService(email));
-    } catch (e) {
-      showApiError(e, 'Unable to send a reset link.', 'Reset failed');
-    } finally {
-      setResetting(false);
-    }
-  };
+  const onForgotPassword = () =>
+    navigation.navigate('ForgotPassword', { email: email.trim() || undefined });
 
   return (
     <AuthLayout
@@ -181,13 +164,12 @@ export function SignInScreen({ navigation }: Props) {
           />
           <Pressable
             accessibilityRole="button"
-            disabled={resetting}
             hitSlop={8}
             onPress={onForgotPassword}
             style={styles.forgot}
           >
             <AppText color={colors.primary}>
-              {resetting ? 'Sending…' : 'Forgot Password?'}
+              Forgot Password?
             </AppText>
           </Pressable>
 

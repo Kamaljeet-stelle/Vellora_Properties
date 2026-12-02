@@ -1,7 +1,12 @@
 import { useCallback, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { AppButton, Avatar, ScreenLayout, TextField } from '../../components';
-import { PHONE_PREFIX } from '../../constants/appConstants';
+import {
+  AppButton,
+  Avatar,
+  PhoneField,
+  ScreenLayout,
+  TextField,
+} from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppSelector } from '../../store/hooks';
 import { DeleteAccountCard, VerifyEmailNotice } from './components';
@@ -73,14 +78,13 @@ export function EditProfileScreen({ navigation, route }: Props) {
           errorText={errors.email}
           onChangeText={value => setField('email', value)}
         />
-        <TextField
-          prefix={PHONE_PREFIX}
-          accessibilityLabel="Mobile number"
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
+        <PhoneField
+          placeholder="Mobile number"
+          countryIso={form.country}
+          onChangeCountry={iso => setField('country', iso)}
           value={form.phone}
           errorText={errors.phone}
-          onChangeText={value => setField('phone', value.replace(/\D/g, ''))}
+          onChangeText={value => setField('phone', value)}
         />
         {emailUnverified ? (
           <VerifyEmailNotice sending={resending} onResend={resendVerification} />

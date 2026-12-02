@@ -3,17 +3,11 @@ import { useCallback, useState } from 'react';
 import {
   FlatList,
   LayoutAnimation,
-  Linking,
   View,
   type ListRenderItem,
 } from 'react-native';
-import {
-  AppButton,
-  EmptyState,
-  ScreenLayout,
-  appAlert,
-} from '../../components';
-import { SUPPORT_EMAIL } from '../../constants/appConstants';
+import { AppButton, EmptyState, ScreenLayout } from '../../components';
+import type { RootStackScreenProps } from '../../navigation/types';
 import { mockFaqs } from '../../services/mock';
 import type { Faq } from '../../types';
 import { FaqItem } from './components';
@@ -23,7 +17,9 @@ function Separator() {
   return <View style={styles.separator} />;
 }
 
-export function HelpFaqScreen() {
+type Props = RootStackScreenProps<'HelpFaq'>;
+
+export function HelpFaqScreen({ navigation }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const toggle = useCallback((id: string) => {
@@ -31,11 +27,8 @@ export function HelpFaqScreen() {
     setOpenId(current => (current === id ? null : id));
   }, []);
 
-  const emailSupport = () => {
-    Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() =>
-      appAlert('Unable to open email', `Write to us at ${SUPPORT_EMAIL}`),
-    );
-  };
+  // In-app form: works without a mail app set up on the device.
+  const contactSupport = () => navigation.navigate('ContactSupport');
 
   const renderItem = useCallback<ListRenderItem<Faq>>(
     ({ item }) => (
@@ -56,10 +49,10 @@ export function HelpFaqScreen() {
         ListEmptyComponent={<EmptyState title="No FAQs yet" />}
         ListFooterComponent={
           <AppButton
-            title="Email support"
+            title="Contact support"
             icon={Mail}
             variant="secondary"
-            onPress={emailSupport}
+            onPress={contactSupport}
             style={styles.footer}
           />
         }

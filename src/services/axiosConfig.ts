@@ -6,6 +6,7 @@ import {
   API_STORAGE_KEYS,
   USE_MOCK_AUTH,
 } from '../constants/apiConstants';
+import { NETWORK_MESSAGES } from './apiError';
 
 /**
  * The Welvorra API authenticates with the `welvorra-session` cookie issued by
@@ -132,6 +133,24 @@ function firstValidationError(errors: unknown): string | undefined {
   return normalizeMessage(Array.isArray(first) ? first[0] : first);
 }
 
+/**
+ * Friendly text for failures with no usable API message: no response at all
+ * (timeout / offline) or a 5xx (Laravel debug text must not reach the UI).
+ */
+function networkFailureMessage(
+  error: AxiosError,
+  status: number | undefined,
+): string | undefined {
+  if (status == null) {
+    const timedOut =
+      error.code === 'ECONNABORTED' ||
+      error.code === 'ETIMEDOUT' ||
+      /timeout/i.test(error.message ?? '');
+    return timedOut ? NETWORK_MESSAGES.timeout : NETWORK_MESSAGES.offline;
+  }
+  return status >= 500 ? NETWORK_MESSAGES.server : undefined;
+}
+
 network.interceptors.response.use(
   response => {
     captureXsrfToken(response?.headers?.['set-cookie']);
@@ -154,6 +173,7 @@ network.interceptors.response.use(
     }
 
     const message =
+      networkFailureMessage(error, status) ??
       (status === 422 ? firstValidationError(data?.errors) : undefined) ??
       normalizeMessage(data?.message) ??
       normalizeMessage(data?.error) ??

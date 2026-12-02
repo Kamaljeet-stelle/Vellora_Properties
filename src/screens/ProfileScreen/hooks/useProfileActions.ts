@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { Linking } from 'react-native';
 import { appAlert, showApiError } from '../../../components';
-import { SUPPORT_EMAIL } from '../../../constants/appConstants';
 import { signOutService } from '../../../services/auth.services';
 import { useAppDispatch } from '../../../store/hooks';
 import { signOut } from '../../../store/slices/authSlice';
@@ -37,15 +36,8 @@ export function useProfileActions() {
     );
   }, []);
 
-  const contactSupport = useCallback(() => {
-    Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() =>
-      appAlert('Unable to open email', `Write to us at ${SUPPORT_EMAIL}`),
-    );
-  }, []);
-
   return {
     confirmSignOut,
     openLocationSettings,
-    contactSupport,
   };
 }

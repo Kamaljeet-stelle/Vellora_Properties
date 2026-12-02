@@ -12,4 +12,5 @@ export const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
   },
+  disabled: { opacity: 0.5 },
 });

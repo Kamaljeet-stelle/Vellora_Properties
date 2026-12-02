@@ -15,6 +15,7 @@ type SelectFieldProps = {
   placeholder?: string;
   icon?: LucideIcon;
   onPress: () => void;
+  errorText?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -25,6 +26,7 @@ export function SelectField({
   placeholder = 'Select',
   icon: Icon,
   onPress,
+  errorText,
   style,
 }: SelectFieldProps) {
   const { colors } = useAppTheme();
@@ -39,7 +41,10 @@ export function SelectField({
         onPress={onPress}
         style={[
           styles.field,
-          { backgroundColor: colors.surface, borderColor: colors.border },
+          {
+            backgroundColor: colors.surface,
+            borderColor: errorText ? colors.danger : colors.border,
+          },
         ]}
       >
         {Icon ? (
@@ -50,12 +55,18 @@ export function SelectField({
         </AppText>
         <ChevronDown size={18} color={colors.textPrimary} strokeWidth={1.8} />
       </Pressable>
+      {errorText ? (
+        <AppText variant="caption" color={colors.danger} style={styles.error}>
+          {errorText}
+        </AppText>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   label: { marginBottom: 8 },
+  error: { marginTop: 4 },
   field: {
     flexDirection: 'row',
     alignItems: 'center',

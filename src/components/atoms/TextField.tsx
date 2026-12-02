@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   Pressable,
@@ -18,6 +18,9 @@ type TextFieldProps = TextInputProps & {
   label?: string;
   errorText?: string;
   prefix?: string;
+  /** Makes the prefix a button (e.g. the phone dial-code picker). */
+  onPrefixPress?: () => void;
+  prefixAccessibilityLabel?: string;
   leftIcon?: LucideIcon;
   right?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
@@ -27,6 +30,8 @@ export function TextField({
   label,
   errorText,
   prefix,
+  onPrefixPress,
+  prefixAccessibilityLabel,
   leftIcon: LeftIcon,
   right,
   containerStyle,
@@ -64,7 +69,22 @@ export function TextField({
         {LeftIcon ? (
           <LeftIcon size={20} color={colors.textSecondary} strokeWidth={1.6} />
         ) : null}
-        {prefix ? (
+        {prefix && onPrefixPress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={prefixAccessibilityLabel ?? prefix}
+            hitSlop={6}
+            onPress={onPrefixPress}
+            style={[
+              styles.prefix,
+              styles.prefixButton,
+              { borderRightColor: colors.border },
+            ]}
+          >
+            <AppText>{prefix}</AppText>
+            <ChevronDown size={16} color={colors.textSecondary} />
+          </Pressable>
+        ) : prefix ? (
           <View style={[styles.prefix, { borderRightColor: colors.border }]}>
             <AppText>{prefix}</AppText>
           </View>
@@ -133,6 +153,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     justifyContent: 'center',
   },
+  prefixButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   input: {
     flex: 1,
     paddingVertical: 12,

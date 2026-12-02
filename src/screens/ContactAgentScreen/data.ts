@@ -1,24 +1,13 @@
-import { PHONE_PREFIX } from '../../constants/appConstants';
 import type { Agent, Property } from '../../types';
-import { isValidEmail, isValidPhone } from '../../utils';
+import { isValidEmail } from '../../utils';
+import { isValidLocalPhone, joinPhone } from '../../utils/phone';
 
-export type EnquiryField = 'name' | 'email' | 'phone' | 'message';
+export type EnquiryField = 'name' | 'email' | 'country' | 'phone' | 'message';
 export type EnquiryValues = Record<EnquiryField, string>;
 export type EnquiryErrors = Partial<Record<EnquiryField, string>>;
 
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
-}
-
-/** "+971 50 123 4567" -> "50 123 4567" so it fits after the prefix box. */
-export function localPhone(phone?: string): string {
-  if (!phone) {
-    return '';
-  }
-  const trimmed = phone.trim();
-  return trimmed.startsWith(PHONE_PREFIX)
-    ? trimmed.slice(PHONE_PREFIX.length).trim()
-    : trimmed;
 }
 
 export function defaultMessage(agent: Agent | null, property: Property | null) {
@@ -41,7 +30,7 @@ export function validateEnquiry(values: EnquiryValues): EnquiryErrors {
   }
   if (!values.phone.trim()) {
     errors.phone = 'Please enter your phone number';
-  } else if (!isValidPhone(values.phone)) {
+  } else if (!isValidLocalPhone(values.phone, values.country)) {
     errors.phone = 'Please enter a valid phone number';
   }
   if (!values.message.trim()) {
@@ -50,6 +39,6 @@ export function validateEnquiry(values: EnquiryValues): EnquiryErrors {
   return errors;
 }
 
-export function fullPhone(local: string): string {
-  return `${PHONE_PREFIX}${local.replace(/\s/g, '')}`;
+export function fullPhone(values: EnquiryValues): string {
+  return joinPhone(values.country, values.phone) ?? '';
 }

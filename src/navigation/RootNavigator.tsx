@@ -51,7 +51,15 @@ export function RootNavigator() {
           <Stack.Screen name="Welcome" component={Screens.WelcomeScreen} />
           <Stack.Screen name="SignIn" component={Screens.SignInScreen} />
           <Stack.Screen name="SignUp" component={Screens.SignUpScreen} />
+          <Stack.Screen
+            name="ForgotPassword"
+            component={Screens.ForgotPasswordScreen}
+          />
           <Stack.Screen name="MagicLink" component={Screens.MagicLinkScreen} />
+          <Stack.Screen
+            name="WhatsAppLogin"
+            component={Screens.WhatsAppLoginScreen}
+          />
         </Stack.Group>
 
         <Stack.Group>
@@ -103,6 +111,10 @@ export function RootNavigator() {
             component={Screens.ContactedPropertiesScreen}
           />
           <Stack.Screen name="HelpFaq" component={Screens.HelpFaqScreen} />
+          <Stack.Screen
+            name="ContactSupport"
+            component={Screens.ContactSupportScreen}
+          />
           {/* Buyer account area */}
           <Stack.Screen
             name="BuyerDashboard"

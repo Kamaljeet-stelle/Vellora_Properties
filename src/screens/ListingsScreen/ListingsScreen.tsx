@@ -154,6 +154,7 @@ export function ListingsScreen({ navigation, route }: Props) {
             variant="outline"
             fullWidth={false}
             onPress={refresh}
+            style={styles.retry}
           />
         </>
       ) : null}

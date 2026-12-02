@@ -1,11 +1,13 @@
 import { Mail, Phone } from 'lucide-react-native';
 import { memo, useMemo, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import {
   AppButton,
   AppText,
   StatusPill,
   TextField,
+  openEmail,
+  openPhone,
 } from '../../../components';
 import { useAppTheme } from '../../../theme';
 import type { Option, OwnerLead } from '../../../types';
@@ -78,7 +80,7 @@ export const LeadCard = memo(function LeadCardBase({
           {lead.email ? (
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`mailto:${lead.email}`)}
+              onPress={() => openEmail(lead.email)}
               style={styles.link}
             >
               <Mail size={14} color={colors.primary} />
@@ -90,7 +92,7 @@ export const LeadCard = memo(function LeadCardBase({
           {lead.phone ? (
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`tel:${lead.phone}`)}
+              onPress={() => openPhone(lead.phone)}
               style={styles.link}
             >
               <Phone size={14} color={colors.primary} />

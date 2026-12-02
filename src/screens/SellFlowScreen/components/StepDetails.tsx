@@ -16,7 +16,12 @@ import type { StepProps } from './stepTypes';
 
 type StepDetailsProps = StepProps & { onPick: (kind: PickerKind) => void };
 
-export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
+export function StepDetails({
+  draft,
+  onChange,
+  errors = {},
+  onPick,
+}: StepDetailsProps) {
   const { colors } = useAppTheme();
   const suggestion = titleSuggestion(draft);
 
@@ -30,6 +35,8 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
           label="Listing title"
           placeholder="e.g. Upgraded 2 bed with marina view"
           value={draft.title ?? ''}
+          errorText={errors.title}
+          maxLength={120}
           onChangeText={title => onChange({ title })}
         />
         {suggestion ? (
@@ -49,6 +56,8 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
         placeholder="e.g. 1,850,000"
         keyboardType="number-pad"
         value={draft.price ?? ''}
+        errorText={errors.price}
+        maxLength={15}
         onChangeText={text => onChange({ price: formatDigits(text) })}
       />
       <TextField
@@ -56,6 +65,8 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
         placeholder="e.g. 1,250"
         keyboardType="number-pad"
         value={draft.area ?? ''}
+        errorText={errors.area}
+        maxLength={9}
         onChangeText={text => onChange({ area: formatDigits(text) })}
       />
       {needsRooms(draft) ? (
@@ -63,6 +74,7 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
           <SelectField
             label="Bedrooms"
             value={bedroomsLabel(draft.bedrooms)}
+            errorText={errors.bedrooms}
             onPress={() => onPick('bedrooms')}
             style={stepStyles.flex}
           />
@@ -71,6 +83,7 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
             value={
               draft.bathrooms == null ? undefined : String(draft.bathrooms)
             }
+            errorText={errors.bathrooms}
             onPress={() => onPick('bathrooms')}
             style={stepStyles.flex}
           />
@@ -97,6 +110,8 @@ export function StepDetails({ draft, onChange, onPick }: StepDetailsProps) {
         placeholder="Layout, views, upgrades, nearby amenities"
         multiline
         value={draft.description ?? ''}
+        errorText={errors.description}
+        maxLength={5000}
         onChangeText={description => onChange({ description })}
       />
     </View>

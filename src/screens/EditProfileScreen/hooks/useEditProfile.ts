@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { showApiError, showToast } from '../../../components';
-import { PHONE_PREFIX } from '../../../constants/appConstants';
 import {
   resendVerificationService,
   updateProfileService,
@@ -8,8 +7,8 @@ import {
 import { getFieldErrors } from '../../../services/webRoutes';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setAuthUser } from '../../../store/slices/authSlice';
+import { joinPhone, splitPhone } from '../../../utils/phone';
 import {
-  stripPhonePrefix,
   validateProfile,
   type ProfileErrors,
   type ProfileForm,
@@ -18,10 +17,14 @@ import {
 export function useEditProfile(onSaved: () => void) {
   const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
-  const [form, setForm] = useState<ProfileForm>({
-    name: user?.name ?? '',
-    email: user?.email ?? '',
-    phone: stripPhonePrefix(user?.phone),
+  const [form, setForm] = useState<ProfileForm>(() => {
+    const phone = splitPhone(user?.phone);
+    return {
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+      country: phone.country.iso,
+      phone: phone.local,
+    };
   });
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
@@ -44,7 +47,7 @@ export function useEditProfile(onSaved: () => void) {
         ...user,
         name: form.name.trim(),
         email: form.email.trim(),
-        phone: form.phone ? `${PHONE_PREFIX}${form.phone}` : undefined,
+        phone: joinPhone(form.country, form.phone),
       });
       dispatch(setAuthUser(updated));
       showToast('Your details have been saved.', {

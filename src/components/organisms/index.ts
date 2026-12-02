@@ -11,3 +11,4 @@ export * from './PhotoSlot';
 export * from './DashboardCard';
 export * from './DashboardRows';
 export * from './ChecklistList';
+export * from './PhoneField';

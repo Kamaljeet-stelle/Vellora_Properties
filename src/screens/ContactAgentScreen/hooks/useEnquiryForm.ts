@@ -2,11 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { appAlert, showApiError } from '../../../components';
 import { sendEnquiryService } from '../../../services/catalog.services';
 import { useAppSelector } from '../../../store/hooks';
+import { splitPhone } from '../../../utils/phone';
 import type { Agent, Property } from '../../../types';
 import {
   defaultMessage,
   fullPhone,
-  localPhone,
   validateEnquiry,
   type EnquiryErrors,
   type EnquiryField,
@@ -33,7 +33,8 @@ export function useEnquiryForm({ agent, property, onSent }: Options) {
     () => ({
       name: user?.name ?? '',
       email: user?.email ?? '',
-      phone: localPhone(user?.phone),
+      country: splitPhone(user?.phone).country.iso,
+      phone: splitPhone(user?.phone).local,
       message: defaultMessage(agent, property),
       ...edits,
     }),
@@ -61,7 +62,7 @@ export function useEnquiryForm({ agent, property, onSent }: Options) {
         propertyId: property?.id,
         name: values.name.trim(),
         email: values.email.trim(),
-        phone: fullPhone(values.phone),
+        phone: fullPhone(values),
         message: values.message.trim(),
       });
       appAlert('Enquiry sent', `${agent.name} will get back to you shortly.`);

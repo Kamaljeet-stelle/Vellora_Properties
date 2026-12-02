@@ -15,7 +15,3 @@ export const PASSWORD_RULES: PasswordRule[] = [
     test: v => /[^a-z0-9]/i.test(v),
   },
 ];
-
-export function isValidPhone(value: string): boolean {
-  return /^\d{7,10}$/.test(value.replace(/\s/g, ''));
-}

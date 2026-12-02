@@ -1,7 +1,13 @@
-import { stripPhonePrefix } from '../../utils/phone';
-import { isValidEmail, isValidPhone } from '../../utils';
+import { isValidEmail } from '../../utils';
+import { isValidLocalPhone } from '../../utils/phone';
 
-export type ProfileForm = { name: string; email: string; phone: string };
+export type ProfileForm = {
+  name: string;
+  email: string;
+  /** ISO code of the phone's country, e.g. "AE". */
+  country: string;
+  phone: string;
+};
 export type ProfileErrors = Partial<Record<keyof ProfileForm, string>>;
 
 export function validateProfile(form: ProfileForm): ProfileErrors {
@@ -12,10 +18,9 @@ export function validateProfile(form: ProfileForm): ProfileErrors {
   if (!isValidEmail(form.email)) {
     errors.email = 'Enter a valid email address';
   }
-  if (form.phone && !isValidPhone(form.phone)) {
+  if (form.phone && !isValidLocalPhone(form.phone, form.country)) {
     errors.phone = 'Enter a valid mobile number';
   }
   return errors;
 }
 
-export { stripPhonePrefix };

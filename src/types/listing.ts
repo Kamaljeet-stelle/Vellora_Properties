@@ -24,6 +24,9 @@ export type SellDraft = {
   amenities: string[];
   role: 'owner' | 'agent';
   contactName?: string;
+  /** ISO code of the mobile number's country, e.g. "AE". */
+  mobileCountry: string;
+  /** National number digits, without the dial code. */
   mobile?: string;
   email?: string;
   authorised: boolean;
