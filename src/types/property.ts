@@ -33,6 +33,8 @@ export type Property = {
   addedAt: string;
   latitude?: number;
   longitude?: number;
+  /** Set on "Properties near me" results: distance from the user. */
+  distanceKm?: number;
   /** API extras. */
   purpose?: PropertyPurpose;
   /** Display price from the API, e.g. "AED 240,000 / yr". */
@@ -118,6 +120,8 @@ export type PropertyFilters = {
   amenities?: string[];
   keywords?: string;
   verifiedOnly?: boolean;
+  /** "Properties near me": the user's position; results sorted by distance. */
+  near?: { latitude: number; longitude: number };
 };
 
 export type SortOption = 'popular' | 'newest' | 'price-asc' | 'price-desc';

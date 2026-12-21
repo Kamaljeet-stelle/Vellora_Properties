@@ -7,3 +7,4 @@ export * from './forms';
 export * from './phone';
 export * from './segments';
 export * from './plural';
+export * from './geo';

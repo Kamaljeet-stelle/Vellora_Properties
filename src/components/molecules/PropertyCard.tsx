@@ -5,6 +5,7 @@ import type { ContactChannel } from '../../hooks/useContactAgent';
 import { getAgentSync } from '../../services/catalog.services';
 import type { Property } from '../../types';
 import { colors as brand, radius, spacing, useAppTheme } from '../../theme';
+import { formatDistance } from '../../utils/geo';
 import { AppText, Badge, PropertyImage } from '../atoms';
 import { AgentRow } from './AgentRow';
 import { ContactButtons } from './ContactButtons';
@@ -15,6 +16,16 @@ import {
   PropertySpecs,
   rentSuffix,
 } from './PropertySpecs';
+
+/** "Dubai Marina · 2.4 km away" on "near me" results. */
+function locationText(property: Property): string {
+  return [
+    property.community,
+    property.distanceKm != null ? formatDistance(property.distanceKm) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 type PropertyCardProps = {
   property: Property;
@@ -64,7 +75,7 @@ export const PropertyCard = memo(function PropertyCardBase({
           </AppText>
           {/* Narrow column next to the photo: wrap and use the small size. */}
           <PropertySpecs property={property} wrap size="sm" />
-          <LocationLine text={property.community} />
+          <LocationLine text={locationText(property)} />
         </View>
       </Pressable>
     );
@@ -124,7 +135,7 @@ export const PropertyCard = memo(function PropertyCardBase({
         <View style={styles.specs}>
           <PropertySpecs property={property} wrap={variant === 'carousel'} />
         </View>
-        <LocationLine text={property.community} />
+        <LocationLine text={locationText(property)} />
       </View>
       {agent && onContact ? (
         <View style={[styles.agent, { borderTopColor: colors.border }]}>

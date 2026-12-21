@@ -19,6 +19,7 @@ import {
 import { useRequireAuth, useSavedProperties } from '../../hooks';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { createSavedSearchService } from '../../services/account.services';
+import { NEARBY_RADIUS_KM } from '../../services/property.services';
 import { useAppDispatch } from '../../store/hooks';
 import { addSavedSearch } from '../../store/slices/savedSlice';
 import type { Property, PropertyFilters, SortOption } from '../../types';
@@ -70,10 +71,17 @@ export function ListingsScreen({ navigation, route }: Props) {
     [navigation],
   );
   const openFilters = () => navigation.navigate('Filters', { filters });
+  // Keeps what the user searched for (text or "near me").
   const clearFilters = () =>
     navigation.setParams({
-      filters: filters.query ? { query: filters.query } : {},
+      filters: {
+        ...(filters.query ? { query: filters.query } : {}),
+        ...(filters.near ? { near: filters.near } : {}),
+      },
     });
+  const showAllProperties = () =>
+    navigation.setParams({ filters: {}, title: undefined });
+  const nearOnly = !!filters.near && Object.keys(filters).length <= 2;
 
   const onSaveSearch = () =>
     requireAuth(async () => {
@@ -123,12 +131,21 @@ export function ListingsScreen({ navigation, route }: Props) {
       />
       {isEmpty ? (
         <>
-          <EmptyState
-            title="No properties found"
-            message="Nothing matches these filters yet. Try removing one or widening your price range."
-            actionLabel="Clear all filters"
-            onAction={clearFilters}
-          />
+          {nearOnly ? (
+            <EmptyState
+              title="No properties near you"
+              message={`We have no listings within ${NEARBY_RADIUS_KM} km of your location yet.`}
+              actionLabel="Show all properties"
+              onAction={showAllProperties}
+            />
+          ) : (
+            <EmptyState
+              title="No properties found"
+              message="Nothing matches these filters yet. Try removing one or widening your price range."
+              actionLabel="Clear all filters"
+              onAction={clearFilters}
+            />
+          )}
           {listData.length ? (
             <SectionHeader
               title="You Might Also Like"

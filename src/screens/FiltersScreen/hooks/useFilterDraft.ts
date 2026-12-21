@@ -90,8 +90,8 @@ export function useFilterDraft(initial: PropertyFilters) {
 
   /** Clears every filter but keeps the searched location. */
   const reset = useCallback(
-    () => setDraft({ query: initial.query }),
-    [initial.query],
+    () => setDraft({ query: initial.query, near: initial.near }),
+    [initial.query, initial.near],
   );
 
   const actions = useMemo(

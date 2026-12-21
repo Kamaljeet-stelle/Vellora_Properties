@@ -40,6 +40,7 @@ import {
   mockProperties,
 } from './mock';
 import { applyFilters, sortProperties } from './propertyQuery';
+import { distanceKm } from '../utils/geo';
 
 type ApiMeta = {
   current_page: number;
@@ -141,6 +142,9 @@ export async function fetchPropertyPageService(
   sort: SortOption = 'popular',
   page = 1,
 ): Promise<Paginated<Property>> {
+  if (filters.near) {
+    return fetchNearbyPageService(filters, sort, page);
+  }
   if (USE_MOCK_API) {
     const items = sortProperties(applyFilters(mockProperties, filters), sort);
     return mockDelay({ items, page: 1, lastPage: 1, total: items.length });
@@ -263,6 +267,83 @@ export async function fetchPropertiesByIdsService(
   return results.flatMap(r =>
     r.status === 'fulfilled' && r.value ? [r.value] : [],
   );
+}
+
+/** "Properties near me" shows listings within this distance of the user. */
+export const NEARBY_RADIUS_KM = 50;
+const NEARBY_PAGE_SIZE = 10;
+let nearbyCache: { key: string; pins: Property[] } | null = null;
+
+/**
+ * Every listing with map coordinates near the user, closest first (or by
+ * price when that sort is picked). The API has no distance search, so this
+ * uses the map pins, which include every match, and measures on the device.
+ */
+async function fetchNearbyPins(
+  filters: PropertyFilters,
+  sort: SortOption,
+  fresh: boolean,
+): Promise<Property[]> {
+  const key = `${JSON.stringify(filters)}|${sort}`;
+  if (!fresh && nearbyCache?.key === key) {
+    return nearbyCache.pins;
+  }
+  const { near, ...rest } = filters;
+  if (!near) {
+    return [];
+  }
+  // The map request sends only server-side filters; card-only ones
+  // (completion, area…) are applied once details load.
+  const nearby = (await fetchMapPropertiesService(rest))
+    .flatMap(p =>
+      p.latitude != null && p.longitude != null
+        ? [
+            {
+              ...p,
+              distanceKm: distanceKm(near, {
+                latitude: p.latitude,
+                longitude: p.longitude,
+              }),
+            },
+          ]
+        : [],
+    )
+    .filter(p => p.distanceKm <= NEARBY_RADIUS_KM);
+  const pins =
+    sort === 'price-asc' || sort === 'price-desc'
+      ? sortProperties(nearby, sort)
+      : nearby.sort((a, b) => a.distanceKm - b.distanceKm);
+  nearbyCache = { key, pins };
+  return pins;
+}
+
+/** One page of "Properties near me", with full card details. */
+async function fetchNearbyPageService(
+  filters: PropertyFilters,
+  sort: SortOption,
+  page: number,
+): Promise<Paginated<Property>> {
+  // Page 1 = first load or pull-to-refresh: re-read the pins.
+  const pins = await fetchNearbyPins(filters, sort, page === 1);
+  const slice = pins.slice(
+    (page - 1) * NEARBY_PAGE_SIZE,
+    page * NEARBY_PAGE_SIZE,
+  );
+  const details = await fetchPropertiesByIdsService(slice.map(p => p.id));
+  const byId = new Map(details.map(p => [p.id, p]));
+  const full = slice.map(pin => ({
+    ...(byId.get(pin.id) ?? pin),
+    distanceKm: pin.distanceKm,
+  }));
+  const { local, hasLocal } = splitFilters(filters, sort);
+  const items = hasLocal ? applyFilters(full, local) : full;
+  return {
+    items,
+    page,
+    lastPage: Math.max(1, Math.ceil(pins.length / NEARBY_PAGE_SIZE)),
+    total: hasLocal ? items.length : pins.length,
+    totalIsExact: !hasLocal,
+  };
 }
 
 export async function fetchAgentPropertiesService(

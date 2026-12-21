@@ -55,7 +55,13 @@ export function MapViewScreen({ navigation, route }: Props) {
         rightLabel="List view"
       />
       <View style={styles.mapWrap}>
-        <MapView style={styles.map} initialRegion={DUBAI_REGION}>
+        <MapView
+          style={styles.map}
+          initialRegion={
+            filters.near ? { ...DUBAI_REGION, ...filters.near } : DUBAI_REGION
+          }
+          showsUserLocation={!!filters.near}
+        >
           {mapped.map(property => {
             const isSelected = property.id === selected?.id;
             return (

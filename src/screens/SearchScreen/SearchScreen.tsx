@@ -2,6 +2,7 @@ import { ChevronLeft, Crosshair } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
+  Linking,
   Pressable,
   SectionList,
   View,
@@ -16,6 +17,8 @@ import {
   ProjectCard,
   SearchBar,
   SegmentedControl,
+  appAlert,
+  showApiError,
 } from '../../components';
 import { useAsyncData } from '../../hooks';
 import type { TabScreenProps } from '../../navigation/types';
@@ -23,6 +26,10 @@ import {
   fetchLocationsService,
   fetchProjectsService,
 } from '../../services/catalog.services';
+import {
+  LocationPermissionDenied,
+  getCurrentLocationService,
+} from '../../services/location.services';
 import { mockRecentSearches } from '../../services/mock';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { addRecentSearch } from '../../store/slices/appSlice';
@@ -54,6 +61,7 @@ export function SearchScreen({ navigation }: Props) {
   const [segment, setSegment] = useState<MarketSegment>('buy');
   const { data: locations } = useAsyncData(fetchLocationsService);
   const { data: projects } = useAsyncData(fetchProjectsService);
+  const [locating, setLocating] = useState(false);
   const isProjects = segment === 'projects';
   const matchingProjects = useMemo(
     () => filterProjects(projects ?? [], query),
@@ -95,6 +103,28 @@ export function SearchScreen({ navigation }: Props) {
     },
     [search, dispatch, navigation, segment],
   );
+
+  const searchNearMe = async () => {
+    setLocating(true);
+    try {
+      const near = await getCurrentLocationService();
+      navigation.navigate('Listings', {
+        filters: { ...segmentFilters(segment), near },
+        title: 'Near you',
+      });
+    } catch (e) {
+      if (e instanceof LocationPermissionDenied) {
+        appAlert('Location is off', e.message, [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        ]);
+      } else {
+        showApiError(e, 'We couldn’t find your location. Please try again.');
+      }
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const openProject = useCallback(
     (project: Project) =>
@@ -144,12 +174,8 @@ export function SearchScreen({ navigation }: Props) {
         title="Properties near me"
         icon={Crosshair}
         variant="secondary"
-        onPress={() =>
-          navigation.navigate('Listings', {
-            filters: segmentFilters(segment),
-            title: 'Near you',
-          })
-        }
+        loading={locating}
+        onPress={searchNearMe}
       />
     </View>
   );

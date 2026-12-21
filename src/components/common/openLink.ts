@@ -11,14 +11,22 @@ export async function openLink(url: string, failMessage: string) {
   }
 }
 
-/** Opens the mail app for a validated address. */
-export function openEmail(email?: string | null, subject?: string) {
+/** Opens the device's mail app for a validated address. */
+export function openEmail(
+  email?: string | null,
+  subject?: string,
+  body?: string,
+) {
   const address = email?.trim() ?? '';
   if (!isValidEmail(address)) {
     showToast('This email address is not valid.', { type: 'error' });
     return;
   }
-  const query = subject ? `?subject=${encodeURIComponent(subject)}` : '';
+  const params = [
+    subject ? `subject=${encodeURIComponent(subject)}` : '',
+    body ? `body=${encodeURIComponent(body)}` : '',
+  ].filter(Boolean);
+  const query = params.length ? `?${params.join('&')}` : '';
   openLink(
     `mailto:${address}${query}`,
     `No email app is set up on this device. Write to ${address}.`,
