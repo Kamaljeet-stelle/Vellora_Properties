@@ -143,6 +143,7 @@ export const PropertyCard = memo(function PropertyCardBase({
             agent={agent}
             right={
               <ContactButtons
+                agent={agent}
                 onPress={channel => onContact(channel, property)}
               />
             }

@@ -2,19 +2,28 @@ import { Mail, MessageCircle, Phone } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ContactChannel } from '../../hooks/useContactAgent';
 import { radius, useAppTheme } from '../../theme';
+import type { Agent } from '../../types';
 import { AppButton } from '../atoms';
 
+const hasNumber = (value?: string) =>
+  (value ?? '').replace(/\D/g, '').length >= 7;
+
 type ContactButtonsProps = {
+  /** Call and WhatsApp are hidden when this agent has no number for them. */
+  agent: Agent;
   onPress: (channel: ContactChannel) => void;
   /** icons = small square buttons in cards; full = labelled bottom bar. */
   variant?: 'icons' | 'full';
 };
 
 export function ContactButtons({
+  agent,
   onPress,
   variant = 'icons',
 }: ContactButtonsProps) {
   const { colors } = useAppTheme();
+  const canCall = hasNumber(agent.phone);
+  const canWhatsApp = hasNumber(agent.whatsapp);
   if (variant === 'full') {
     return (
       <View style={styles.fullRow}>
@@ -25,19 +34,23 @@ export function ContactButtons({
           style={styles.flex}
           onPress={() => onPress('email')}
         />
-        <AppButton
-          title="Call"
-          icon={Phone}
-          style={styles.flex}
-          onPress={() => onPress('call')}
-        />
-        <AppButton
-          title="WhatsApp"
-          icon={MessageCircle}
-          variant="whatsapp"
-          style={styles.flexWide}
-          onPress={() => onPress('whatsapp')}
-        />
+        {canCall ? (
+          <AppButton
+            title="Call"
+            icon={Phone}
+            style={styles.flex}
+            onPress={() => onPress('call')}
+          />
+        ) : null}
+        {canWhatsApp ? (
+          <AppButton
+            title="WhatsApp"
+            icon={MessageCircle}
+            variant="whatsapp"
+            style={styles.flexWide}
+            onPress={() => onPress('whatsapp')}
+          />
+        ) : null}
       </View>
     );
   }
@@ -72,17 +85,22 @@ export function ContactButtons({
   ];
   return (
     <View style={styles.iconRow}>
-      {items.map(({ channel, Icon, bg, fg, label }) => (
-        <Pressable
-          key={channel}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          onPress={() => onPress(channel)}
-          style={[styles.icon, { backgroundColor: bg }]}
-        >
-          <Icon size={18} color={fg} strokeWidth={1.6} />
-        </Pressable>
-      ))}
+      {items
+        .filter(
+          ({ channel }) =>
+            channel === 'email' || (channel === 'call' ? canCall : canWhatsApp),
+        )
+        .map(({ channel, Icon, bg, fg, label }) => (
+          <Pressable
+            key={channel}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={() => onPress(channel)}
+            style={[styles.icon, { backgroundColor: bg }]}
+          >
+            <Icon size={18} color={fg} strokeWidth={1.6} />
+          </Pressable>
+        ))}
     </View>
   );
 }

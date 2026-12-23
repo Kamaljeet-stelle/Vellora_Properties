@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useAppTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -6,10 +7,11 @@ import { AppText } from './AppText';
 type CheckboxProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: string;
+  label: ReactNode;
+  error?: boolean;
 };
 
-export function Checkbox({ checked, onChange, label }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, error }: CheckboxProps) {
   const { colors } = useAppTheme();
   return (
     <Pressable
@@ -23,7 +25,11 @@ export function Checkbox({ checked, onChange, label }: CheckboxProps) {
           styles.box,
           {
             backgroundColor: checked ? colors.primary : colors.primarySoft,
-            borderColor: checked ? colors.primary : colors.textMuted,
+            borderColor: error
+              ? colors.danger
+              : checked
+              ? colors.primary
+              : colors.textMuted,
           },
         ]}
       >

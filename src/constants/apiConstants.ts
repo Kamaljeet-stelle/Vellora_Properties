@@ -38,7 +38,9 @@ export const API_ENDPOINTS = {
   login: '/login',
   register: '/register',
   logout: '/logout',
-  forgotPassword: '/forgot-password',
+  forgotPassword: `${M}/forgot-password`,
+  magicLink: `${M}/login-link`,
+  magicLinkVerify: `${M}/login-link/verify`,
   resetPassword: '/reset-password',
   twoFactorChallenge: '/two-factor-challenge',
   resendVerification: '/email/verification-notification',
@@ -48,7 +50,6 @@ export const API_ENDPOINTS = {
   socialLogin: `${M}/auth/social`,
   whatsappSendCode: `${M}/auth/whatsapp/send-code`,
   whatsappVerify: `${M}/auth/whatsapp/verify`,
-  magicLink: `${M}/auth/magic-link`,
   myListings: `${M}/me/listings`,
 
   // Home & properties

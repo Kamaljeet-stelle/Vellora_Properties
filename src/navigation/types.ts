@@ -23,7 +23,8 @@ export type RootStackParamList = {
   SignIn: undefined;
   SignUp: undefined;
   ForgotPassword: { email?: string } | undefined;
-  MagicLink: undefined;
+  /** token comes from the emailed link: welvorra://login-link?token=… */
+  MagicLink: { token?: string } | undefined;
   WhatsAppLogin: undefined;
   // App
   MainTabs: NavigatorScreenParams<TabParamList> | undefined;

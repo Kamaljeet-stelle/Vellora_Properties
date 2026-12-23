@@ -8,3 +8,4 @@ export * from './phone';
 export * from './segments';
 export * from './plural';
 export * from './geo';
+export * from './loginLink';

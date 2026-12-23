@@ -38,7 +38,7 @@ export function WelcomeScreen({ navigation }: Props) {
         icon={<Mail {...iconProps} color={colors.primary} />}
         onPress={() => navigation.navigate('SignIn')}
       />
-      <AuthOptionButton
+      {/* <AuthOptionButton
         label="Continue with Facebook"
         icon={
           <View style={[styles.glyph, { backgroundColor: colors.primary }]}>
@@ -50,8 +50,8 @@ export function WelcomeScreen({ navigation }: Props) {
         onPress={() => signInWith('facebook')}
         loading={busy === 'facebook'}
         disabled={busy != null}
-      />
-      {showApple ? (
+      /> */}
+      {/* {showApple ? (
         <AuthOptionButton
           label="Continue with Apple"
           icon={<Apple {...iconProps} color={colors.textPrimary} />}
@@ -59,15 +59,15 @@ export function WelcomeScreen({ navigation }: Props) {
           loading={busy === 'apple'}
           disabled={busy != null}
         />
-      ) : null}
-      {SOCIAL_AUTH.whatsappEnabled ? (
+      ) : null} */}
+      {/* {SOCIAL_AUTH.whatsappEnabled ? (
         <AuthOptionButton
           label="Continue with Whatsapp"
           icon={<MessageCircle {...iconProps} color={colors.success} />}
           onPress={() => navigation.navigate('WhatsAppLogin')}
           disabled={busy != null}
         />
-      ) : null}
+      ) : null} */}
       <OrDivider />
       <AuthOptionButton
         label="Continue with a one time link"

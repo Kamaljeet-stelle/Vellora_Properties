@@ -158,7 +158,8 @@ export async function signUpService(
   name: string,
   email: string,
   password: string,
-  role: AccountRole = 'buyer',
+  role: AccountRole,
+  terms: boolean,
 ): Promise<AuthResult> {
   if (USE_MOCK_AUTH) {
     return mockAuth(name.trim(), email);
@@ -174,6 +175,7 @@ export async function signUpService(
     password,
     password_confirmation: password,
     role,
+    terms,
   });
   if (redirected) {
     return confirmSessionOrThrow(error);
@@ -187,7 +189,7 @@ export async function signUpService(
 }
 
 /**
- * The social / WhatsApp / one-time-link routes don't exist on the backend yet
+ * The social / WhatsApp routes don't exist on the backend yet
  * (404). Turn that into a clear message instead of "Not Found".
  */
 function notAvailableYet(e: unknown, feature: string): never {
@@ -269,38 +271,39 @@ export function verifyWhatsAppCodeService(
 
 /** Emails a one-time sign-in link. */
 export async function sendMagicLinkService(email: string): Promise<string> {
+  const fallback = `We sent a one-time login link to ${email.trim()}.`;
   if (USE_MOCK_AUTH) {
     await mockDelay(null, 600);
-    return `We sent a one-time login link to ${email.trim()}.`;
+    return fallback;
   }
-  try {
-    const data = await authPost<{ message?: string }>(API_ENDPOINTS.magicLink, {
-      email: email.trim(),
-    });
-    return data?.message ?? `We sent a one-time login link to ${email.trim()}.`;
-  } catch (e) {
-    notAvailableYet(e, 'One-time login links');
-  }
+  const data = (await network.post(API_ENDPOINTS.magicLink, {
+    email: email.trim(),
+  })) as { message?: string };
+  return data?.message ?? fallback;
 }
 
-/**
- * Emails a password reset link (POST /forgot-password, a guest-only route).
- * A leftover session would make it redirect, so it is cleared first, like
- * login. Laravel answers 200 { message } for JSON, or a redirect that iOS
- * blocks ("no response") which still means the email was sent.
- */
+/** Signs in with the token from the emailed link. */
+export function verifyMagicLinkService(token: string): Promise<AuthResult> {
+  if (USE_MOCK_AUTH) {
+    return mockAuth('Guest', 'guest@example.com');
+  }
+  return startSessionWith(
+    API_ENDPOINTS.magicLinkVerify,
+    { token, device_name: Platform.OS },
+    'One-time login',
+  );
+}
+
+/** Emails a password reset link (mobile API: no session or XSRF token needed). */
 export async function forgotPasswordService(email: string): Promise<string> {
   const fallback =
     'If an account exists for that email, we have sent a password reset link.';
   if (USE_MOCK_AUTH) {
     return fallback;
   }
-  await clearSessionCookies();
-  const { data } = await authPostAllowRedirect<{ message?: string }>(
-    API_ENDPOINTS.forgotPassword,
-    { email: email.trim() },
-    API_ENDPOINTS.forgotPassword,
-  );
+  const data = (await network.post(API_ENDPOINTS.forgotPassword, {
+    email: email.trim(),
+  })) as { message?: string };
   return data?.message ?? fallback;
 }
 

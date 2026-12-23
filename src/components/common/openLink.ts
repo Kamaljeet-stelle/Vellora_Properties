@@ -11,6 +11,19 @@ export async function openLink(url: string, failMessage: string) {
   }
 }
 
+export function buildMailUrl(
+  address: string,
+  subject?: string,
+  body?: string,
+) {
+  const params = [
+    subject ? `subject=${encodeURIComponent(subject)}` : '',
+    body ? `body=${encodeURIComponent(body)}` : '',
+  ].filter(Boolean);
+  const query = params.length ? `?${params.join('&')}` : '';
+  return `mailto:${address}${query}`;
+}
+
 /** Opens the device's mail app for a validated address. */
 export function openEmail(
   email?: string | null,
@@ -22,13 +35,8 @@ export function openEmail(
     showToast('This email address is not valid.', { type: 'error' });
     return;
   }
-  const params = [
-    subject ? `subject=${encodeURIComponent(subject)}` : '',
-    body ? `body=${encodeURIComponent(body)}` : '',
-  ].filter(Boolean);
-  const query = params.length ? `?${params.join('&')}` : '';
   openLink(
-    `mailto:${address}${query}`,
+    buildMailUrl(address, subject, body),
     `No email app is set up on this device. Write to ${address}.`,
   );
 }

@@ -13,6 +13,7 @@ export const DEFAULT_ROLE: AccountRole = 'buyer';
 
 export type SignUpField = 'name' | 'email' | 'password' | 'confirm';
 export type SignUpValues = Record<SignUpField, string>;
+export type SignUpErrors = FieldErrors<SignUpField | 'terms'>;
 
 export const EMPTY_SIGN_UP: SignUpValues = {
   name: '',
@@ -28,7 +29,10 @@ export function getPasswordRuleStates(password: string) {
   }));
 }
 
-export function validateSignUp(values: SignUpValues): FieldErrors<SignUpField> {
+export function validateSignUp(
+  values: SignUpValues,
+  acceptedTerms: boolean,
+): SignUpErrors {
   const passwordOk = PASSWORD_RULES.every(rule => rule.test(values.password));
   return {
     name: values.name.trim() ? undefined : 'Name is required',
@@ -43,5 +47,8 @@ export function validateSignUp(values: SignUpValues): FieldErrors<SignUpField> {
       : values.confirm === values.password
       ? undefined
       : 'Passwords do not match',
+    terms: acceptedTerms
+      ? undefined
+      : 'Please accept the Terms and Conditions to continue',
   };
 }

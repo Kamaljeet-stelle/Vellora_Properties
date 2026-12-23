@@ -44,10 +44,13 @@ valid for ~10 minutes; rate-limit per number. Reply
 `{ "phone": "+971501234567", "code": "123456", "device_name": "ios" }`.
 Start the session and return the user. Create the account if the number is new.
 
-## 3. One-time link: `POST /api/mobile/auth/magic-link`
+## 3. One-time link (live)
 
-`{ "email": "…" }` → email a signed, single-use link. Reply
-`{ "message": "We sent a one-time login link to …" }`.
+- `POST /api/mobile/login-link` `{ "email": "…" }` emails the link.
+- `GET /api/mobile/login-link/{token}` is the page the email opens. Its button
+  must point to `welvorra://login-link?token={token}` to open the app.
+- `POST /api/mobile/login-link/verify` `{ "token": "…", "device_name": "ios" }`
+  starts the session.
 
 ## Facebook app keys (needed before the Facebook button works)
 

@@ -167,7 +167,7 @@ export function PropertyDetailsScreen({ navigation, route }: Props) {
             },
           ]}
         >
-          <ContactButtons variant="full" onPress={onContact} />
+          <ContactButtons agent={agent} variant="full" onPress={onContact} />
         </View>
       ) : null}
     </View>

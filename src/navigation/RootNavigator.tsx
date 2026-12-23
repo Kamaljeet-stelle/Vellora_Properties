@@ -1,16 +1,33 @@
 import {
+  createNavigationContainerRef,
   DefaultTheme,
   NavigationContainer,
   type Theme as NavTheme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { Linking } from 'react-native';
 import * as Screens from '../screens';
 import { useAppTheme } from '../theme';
+import { getLoginLinkToken } from '../utils';
 import { BottomTabs } from './BottomTabs';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+/** An emailed login link opens the MagicLink screen, which signs in. */
+function openLoginLink(url: string | null) {
+  const token = getLoginLinkToken(url);
+  if (token && navigationRef.isReady()) {
+    navigationRef.navigate('MagicLink', { token });
+  }
+}
+
+function openInitialLoginLink() {
+  Linking.getInitialURL().then(openLoginLink);
+}
 
 /**
  * Single root stack. Guests can browse (the design lets users "Skip"), so auth
@@ -33,8 +50,19 @@ export function RootNavigator() {
     [theme],
   );
 
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', ({ url }) =>
+      openLoginLink(url),
+    );
+    return () => subscription.remove();
+  }, []);
+
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navTheme}
+      onReady={openInitialLoginLink}
+    >
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{ headerShown: false }}

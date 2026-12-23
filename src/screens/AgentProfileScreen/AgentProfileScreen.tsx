@@ -92,6 +92,7 @@ export function AgentProfileScreen({ navigation, route }: Props) {
       title="Profile"
       footer={
         <ContactButtons
+          agent={agent}
           variant="full"
           onPress={channel => contact(channel, agent)}
         />

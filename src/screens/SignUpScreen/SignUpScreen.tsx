@@ -4,6 +4,7 @@ import {
   AppButton,
   AppText,
   AuthLayout,
+  Checkbox,
   SegmentedControl,
   TextField,
   showApiError,
@@ -16,7 +17,7 @@ import {
 import { useAppDispatch } from '../../store/hooks';
 import { signIn } from '../../store/slices/authSlice';
 import { useAppTheme } from '../../theme';
-import { hasErrors, type FieldErrors } from '../../utils';
+import { hasErrors } from '../../utils';
 import { PasswordRules } from './components';
 import {
   DEFAULT_ROLE,
@@ -24,6 +25,7 @@ import {
   ROLE_OPTIONS,
   getPasswordRuleStates,
   validateSignUp,
+  type SignUpErrors,
   type SignUpField,
   type SignUpValues,
 } from './data';
@@ -36,7 +38,8 @@ export function SignUpScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const [values, setValues] = useState<SignUpValues>(EMPTY_SIGN_UP);
   const [role, setRole] = useState<AccountRole>(DEFAULT_ROLE);
-  const [errors, setErrors] = useState<FieldErrors<SignUpField>>({});
+  const [errors, setErrors] = useState<SignUpErrors>({});
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const rules = useMemo(
     () => getPasswordRuleStates(values.password),
@@ -48,8 +51,13 @@ export function SignUpScreen({ navigation }: Props) {
     setErrors(prev => ({ ...prev, [field]: undefined }));
   };
 
+  const onToggleTerms = (checked: boolean) => {
+    setAcceptedTerms(checked);
+    setErrors(prev => ({ ...prev, terms: undefined }));
+  };
+
   const onSubmit = async () => {
-    const next = validateSignUp(values);
+    const next = validateSignUp(values, acceptedTerms);
     setErrors(next);
     if (hasErrors(next)) {
       return;
@@ -61,6 +69,7 @@ export function SignUpScreen({ navigation }: Props) {
         values.email,
         values.password,
         role,
+        acceptedTerms,
       );
       dispatch(signIn(result));
       navigation.navigate('MainTabs');
@@ -135,18 +144,29 @@ export function SignUpScreen({ navigation }: Props) {
       <AppText variant="caption" style={styles.required}>
         All fields are required
       </AppText>
-      <AppText variant="caption" muted>
-        I have read and agree to welvorra.com{' '}
-        <AppText
-          variant="caption"
-          accessibilityRole="link"
-          color={colors.primary}
-          style={styles.link}
-          onPress={() => navigation.navigate('Legal', { kind: 'terms' })}
-        >
-          Terms and Conditions.
+      <Checkbox
+        checked={acceptedTerms}
+        onChange={onToggleTerms}
+        error={!!errors.terms}
+        label={
+          <>
+            I have read and agree to welvorra.com{' '}
+            <AppText
+              accessibilityRole="link"
+              color={colors.primary}
+              style={styles.link}
+              onPress={() => navigation.navigate('Legal', { kind: 'terms' })}
+            >
+              Terms and Conditions.
+            </AppText>
+          </>
+        }
+      />
+      {errors.terms ? (
+        <AppText variant="caption" color={colors.danger}>
+          {errors.terms}
         </AppText>
-      </AppText>
+      ) : null}
     </AuthLayout>
   );
 }

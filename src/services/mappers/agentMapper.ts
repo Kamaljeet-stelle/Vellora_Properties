@@ -17,6 +17,7 @@ export type ApiBroker = {
   brn?: string | null;
   languages?: string | null;
   phone?: string | null;
+  whatsapp?: string | null;
   email?: string | null;
 };
 
@@ -26,6 +27,7 @@ export type ApiListingAgent = {
   avatar?: string | null;
   agency?: string | null;
   phone?: string | null;
+  whatsapp?: string | null;
   email?: string | null;
   brn?: string | null;
   /** "/api/mobile/brokers/agent-user-3" */
@@ -38,6 +40,7 @@ export type ApiCardAgent = {
   agentRole?: string | null;
   agencyName?: string | null;
   phone?: string | null;
+  whatsapp?: string | null;
   email?: string | null;
 };
 
@@ -62,7 +65,7 @@ export function mapApiBroker(api: ApiBroker): Agent {
     languages: splitLanguages(api.languages),
     phone: api.phone ?? '',
     email: api.email ?? '',
-    whatsapp: digits(api.phone),
+    whatsapp: digits(api.whatsapp || api.phone),
     avatarUrl: absoluteUrl(api.avatar),
     verified: api.is_verified,
     designation: api.designation ?? undefined,
@@ -84,7 +87,7 @@ export function mapListingAgent(
     languages: [],
     phone: api.phone ?? '',
     email: api.email ?? '',
-    whatsapp: digits(api.phone),
+    whatsapp: digits(api.whatsapp || api.phone),
     avatarUrl: absoluteUrl(api.avatar),
     brn: api.brn ?? undefined,
   };
@@ -107,7 +110,7 @@ export function mapCardAgent(
     languages: [],
     phone: api.phone ?? '',
     email: api.email ?? '',
-    whatsapp: digits(api.phone),
+    whatsapp: digits(api.whatsapp || api.phone),
   };
 }
 

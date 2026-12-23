@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AppButton,
   AuthLayout,
@@ -7,17 +7,42 @@ import {
   showApiError,
 } from '../../components';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { sendMagicLinkService } from '../../services/auth.services';
+import {
+  sendMagicLinkService,
+  verifyMagicLinkService,
+} from '../../services/auth.services';
+import { useAppDispatch } from '../../store/hooks';
+import { signIn } from '../../store/slices/authSlice';
 import { validateEmail } from '../../utils';
 import { HighlightTitle } from '../../components';
 import { styles } from './styles';
 
 type Props = RootStackScreenProps<'MagicLink'>;
 
-export function MagicLinkScreen({ navigation }: Props) {
+export function MagicLinkScreen({ navigation, route }: Props) {
+  const dispatch = useAppDispatch();
+  const token = route.params?.token;
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+    // Links are single-use: drop the token so it is only sent once.
+    navigation.setParams({ token: undefined });
+    setLoading(true);
+    verifyMagicLinkService(token)
+      .then(result => {
+        dispatch(signIn(result));
+        navigation.popTo('MainTabs');
+      })
+      .catch(e =>
+        showApiError(e, 'Unable to log in with this link.', 'Login failed'),
+      )
+      .finally(() => setLoading(false));
+  }, [token, dispatch, navigation]);
 
   const onSubmit = async () => {
     const emailError = validateEmail(email);
